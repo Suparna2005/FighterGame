@@ -384,10 +384,28 @@ body {
   align-items: center;
   text-align: center;
   position: relative;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
-.p1-card { border-color: rgba(56, 189, 248, 0.55); }
-.p2-card { border-color: rgba(244, 63, 94, 0.55); }
+.preview-card:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.p1-card { border-color: rgba(56, 189, 248, 0.35); }
+.p2-card { border-color: rgba(244, 63, 94, 0.35); }
+
+.p1-card.picking {
+  border-color: var(--p1-color);
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.45);
+  transform: translateY(-2px);
+}
+
+.p2-card.picking {
+  border-color: var(--p2-color);
+  box-shadow: 0 0 22px rgba(244, 63, 94, 0.45);
+  transform: translateY(-2px);
+}
 
 .player-badge {
   position: absolute;

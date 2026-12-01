@@ -28,7 +28,8 @@ const btnCharSelect = document.getElementById('btn-char-select');
 
 const rosterGrid = document.getElementById('roster-grid');
 const stageSelect = document.getElementById('stage-select');
-const pickPrompt = document.getElementById('pick-prompt');
+const p1Card = document.getElementById('p1-card');
+const p2Card = document.getElementById('p2-card');
 const p2BadgeLabel = document.getElementById('p2-badge-label');
 const difficultyGroup = document.getElementById('difficulty-group');
 
@@ -152,6 +153,16 @@ function initSelectUI() {
     selectedStageId = stageSelect.value;
   });
 
+  p1Card.addEventListener('click', () => {
+    activePickSlot = 1;
+    refreshSelectUI();
+  });
+
+  p2Card.addEventListener('click', () => {
+    activePickSlot = 2;
+    refreshSelectUI();
+  });
+
   // Re-render previews once chroma sprites finish loading
   const waitSprites = setInterval(() => {
     if (CHARACTERS.every((c) => c.sprite.ready)) {
@@ -196,10 +207,8 @@ function refreshSelectUI() {
   document.getElementById('p2-preview-special').textContent = `Special: ${c2.specialName}`;
   renderMiniPreview('p2-preview-art', c2);
 
-  pickPrompt.innerHTML =
-    activePickSlot === 1
-      ? 'Click a fighter for <span>Player 1</span>'
-      : `Click a fighter for <span>${gameMode === '1p' ? 'CPU Opponent' : 'Player 2'}</span>`;
+  p1Card.classList.toggle('picking', activePickSlot === 1);
+  p2Card.classList.toggle('picking', activePickSlot === 2);
 
   p2BadgeLabel.textContent = gameMode === '1p' ? 'CPU' : 'P2';
   difficultyGroup.style.display = gameMode === '1p' ? 'flex' : 'none';
