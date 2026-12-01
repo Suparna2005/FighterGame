@@ -636,21 +636,21 @@ body {
 
 .roster-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
   width: 100%;
 }
 
 .char-tile {
   background: rgba(255, 255, 255, 0.05);
   border: 2px solid rgba(255, 255, 255, 0.14);
-  border-radius: 12px;
-  padding: 10px 8px;
+  border-radius: 10px;
+  padding: 7px 6px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   transition: all 0.15s ease;
 }
 
@@ -675,8 +675,8 @@ body {
 }
 
 .tile-avatar {
-  width: 60px;
-  height: 60px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -685,12 +685,12 @@ body {
 }
 
 .tile-name {
-  font-size: 13px;
+  font-size: 11.5px;
   font-weight: 800;
 }
 
 .tile-world {
-  font-size: 10px;
+  font-size: 9.5px;
   color: var(--text-muted);
 }
 

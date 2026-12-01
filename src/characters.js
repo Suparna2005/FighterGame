@@ -4,6 +4,13 @@ function loadChromaSprite(src) {
   const sprite = { ready: false, canvas: null, width: 0, height: 0, rawImg: new Image() };
   sprite.rawImg.onload = () => {
     const img = sprite.rawImg;
+    if (src.endsWith('.svg')) {
+      sprite.canvas = img;
+      sprite.width = img.naturalWidth || 240;
+      sprite.height = img.naturalHeight || 300;
+      sprite.ready = true;
+      return;
+    }
     const w = img.naturalWidth;
     const h = img.naturalHeight;
 
@@ -330,6 +337,114 @@ export const CHARACTERS = [
     targetHeight: 146,
     auraColor: '#facc15',
     stats: { speed: 6.9, jump: 16.2, power: 0.96, weight: 0.85 },
+    draw(ctx, state, t) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor);
+    }
+  },
+  {
+    id: 'dholu_bholu',
+    name: 'Dholu-Bholu',
+    shortName: 'DHOLU-BHOLU',
+    world: 'Dholakpur Akhada',
+    homeStage: 'dholakpur_akhada',
+    specialName: 'Twin Tackle Smash',
+    quote: '"Double trouble from Dholakpur!"',
+    avatarBg: '#16a34a',
+    spriteSrc: 'assets/chars/dholu_bholu.svg',
+    sprite: loadChromaSprite('assets/chars/dholu_bholu.svg'),
+    targetHeight: 160,
+    auraColor: '#4ade80',
+    stats: { speed: 5.8, jump: 14.8, power: 1.06, weight: 1.08 },
+    draw(ctx, state, t) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor);
+    }
+  },
+  {
+    id: 'mr_bean',
+    name: 'Mr. Bean',
+    shortName: 'MR. BEAN',
+    world: 'London Street',
+    homeStage: 'london_street',
+    specialName: 'Teddy Tornado',
+    quote: '"Teddy says... goodnight!"',
+    avatarBg: '#84cc16',
+    spriteSrc: 'assets/chars/mr_bean.svg',
+    sprite: loadChromaSprite('assets/chars/mr_bean.svg'),
+    targetHeight: 174,
+    auraColor: '#a3e635',
+    stats: { speed: 6.1, jump: 15.8, power: 1.02, weight: 0.94 },
+    draw(ctx, state, t) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor);
+    }
+  },
+  {
+    id: 'doraemon',
+    name: 'Doraemon',
+    shortName: 'DORAEMON',
+    world: 'Tokyo Park',
+    homeStage: 'tokyo_park',
+    specialName: '4D Air Cannon',
+    quote: '"Gadget power from the 22nd century!"',
+    avatarBg: '#0ea5e9',
+    spriteSrc: 'assets/chars/doraemon.svg',
+    sprite: loadChromaSprite('assets/chars/doraemon.svg'),
+    targetHeight: 158,
+    auraColor: '#38bdf8',
+    stats: { speed: 6.0, jump: 15.2, power: 1.12, weight: 1.05 },
+    draw(ctx, state, t) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor);
+    }
+  },
+  {
+    id: 'patlu',
+    name: 'Patlu',
+    shortName: 'PATLU',
+    world: 'Furfuri Nagar',
+    homeStage: 'furfuri_nagar',
+    specialName: 'Genius Idea Blast',
+    quote: '"Aaj toh dimaag ki batti jal gayi!"',
+    avatarBg: '#eab308',
+    spriteSrc: 'assets/chars/patlu.svg',
+    sprite: loadChromaSprite('assets/chars/patlu.svg'),
+    targetHeight: 174,
+    auraColor: '#fde047',
+    stats: { speed: 6.5, jump: 15.6, power: 1.0, weight: 0.88 },
+    draw(ctx, state, t) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor);
+    }
+  },
+  {
+    id: 'chutki',
+    name: 'Chutki',
+    shortName: 'CHUTKI',
+    world: 'Dholakpur Palace',
+    homeStage: 'dholakpur_palace',
+    specialName: 'Ladoo Whirlwind',
+    quote: '"Girls of Dholakpur never back down!"',
+    avatarBg: '#ec4899',
+    spriteSrc: 'assets/chars/chutki.svg',
+    sprite: loadChromaSprite('assets/chars/chutki.svg'),
+    targetHeight: 156,
+    auraColor: '#f472b6',
+    stats: { speed: 6.7, jump: 16.1, power: 1.02, weight: 0.86 },
+    draw(ctx, state, t) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor);
+    }
+  },
+  {
+    id: 'jerry',
+    name: 'Jerry',
+    shortName: 'JERRY',
+    world: 'Classic Living Room',
+    homeStage: 'living_room',
+    specialName: 'Cheese Trap Mallet',
+    quote: '"Too fast for any cat!"',
+    avatarBg: '#d97706',
+    spriteSrc: 'assets/chars/jerry.svg',
+    sprite: loadChromaSprite('assets/chars/jerry.svg'),
+    targetHeight: 142,
+    auraColor: '#fbbf24',
+    stats: { speed: 7.1, jump: 16.5, power: 0.95, weight: 0.8 },
     draw(ctx, state, t) {
       drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor);
     }

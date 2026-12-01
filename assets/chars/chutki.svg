@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 290">
+  <defs>
+    <linearGradient id="cTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="100%" stop-color="#db2777"/></linearGradient>
+    <linearGradient id="cSkirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#ea580c"/></linearGradient>
+  </defs>
+  <!-- Pigtails -->
+  <path d="M72 68 Q46 92 54 128" stroke="#111827" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <path d="M132 68 Q154 92 146 128" stroke="#111827" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <!-- Legs -->
+  <path d="M88 214 L82 276 M116 214 L128 276" stroke="#f5be93" stroke-width="12" stroke-linecap="round"/>
+  <!-- Skirt & Top -->
+  <polygon points="74,174 130,174 142,220 62,220" fill="url(#cSkirt)" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="76" y="118" width="52" height="58" rx="12" fill="url(#cTop)" stroke="#111" stroke-width="4"/>
+  <!-- Karate Arm -->
+  <path d="M124 134 L168 122" stroke="#f5be93" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="172" cy="120" r="9" fill="#f5be93" stroke="#111" stroke-width="3"/>
+  <!-- Head -->
+  <circle cx="102" cy="78" r="34" fill="#f5be93" stroke="#111" stroke-width="4"/>
+  <path d="M68 72 Q102 32 136 72 Q118 52 102 58 Q86 52 68 72Z" fill="#111827"/>
+  <ellipse cx="92" cy="78" rx="6" ry="8" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="94" cy="78" r="3" fill="#111"/>
+  <ellipse cx="114" cy="78" rx="6" ry="8" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="116" cy="78" r="3" fill="#111"/>
+  <path d="M94 96 Q104 104 114 96" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>

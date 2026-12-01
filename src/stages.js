@@ -136,5 +136,37 @@ export const STAGES = {
         ctx.fill();
       }
     }
+  },
+
+  london_street: {
+    id: 'london_street',
+    name: 'London Street',
+    subtitle: "Mr. Bean's Flat & Lime-Green Mini Cooper",
+    groundY: 515,
+    img: loadStageImage('assets/stages/london_street.svg'),
+    render(ctx, w, h) {
+      if (this.img.complete && this.img.naturalWidth > 0) {
+        drawCoverImage(ctx, this.img, w, h);
+      } else {
+        ctx.fillStyle = '#dbeafe';
+        ctx.fillRect(0, 0, w, h);
+      }
+    }
+  },
+
+  tokyo_park: {
+    id: 'tokyo_park',
+    name: 'Tokyo Park',
+    subtitle: "Doraemon & Nobita's Concrete Pipes Lot",
+    groundY: 515,
+    img: loadStageImage('assets/stages/tokyo_park.svg'),
+    render(ctx, w, h) {
+      if (this.img.complete && this.img.naturalWidth > 0) {
+        drawCoverImage(ctx, this.img, w, h);
+      } else {
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillRect(0, 0, w, h);
+      }
+    }
   }
 };
