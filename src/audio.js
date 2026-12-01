@@ -114,10 +114,10 @@ class SoundFX {
       const bassFreq = track.bass[i % track.bass.length];
 
       if (leadFreq) {
-        this.playMusicNote(leadFreq, stepMs / 1000, track.leadType || 'square', 0.055);
+        this.playMusicNote(leadFreq, stepMs / 1000, track.leadType || 'square', 0.085);
       }
       if (bassFreq) {
-        this.playMusicNote(bassFreq, stepMs / 1000, 'triangle', 0.065);
+        this.playMusicNote(bassFreq, stepMs / 1000, 'triangle', 0.095);
       }
       if (track.drums[i % track.drums.length] === 1) {
         this.playDrum(true);
@@ -219,10 +219,15 @@ class SoundFX {
 // Cartoon-inspired looping arcade themes (frequencies in Hz, 0 = rest)
 const TRACKS = {
   menu: {
-    bpm: 132,
-    leadType: 'triangle',
-    lead: [392, 0, 494, 587, 659, 0, 587, 494, 523, 0, 659, 784, 659, 587, 494, 0],
-    bass: [196, 196, 247, 247, 262, 262, 220, 196],
+    bpm: 136,
+    leadType: 'sawtooth',
+    lead: [
+      523, 0, 659, 784, 880, 0, 784, 659,
+      587, 0, 698, 880, 784, 659, 587, 0,
+      523, 659, 784, 1046, 880, 784, 659, 523,
+      587, 659, 784, 659, 523, 0, 392, 0
+    ],
+    bass: [131, 196, 131, 196, 147, 220, 196, 147],
     drums: [1, 0, 2, 0, 1, 1, 2, 0]
   },
   // Chhota Bheem / Dholakpur heroic dholak-style theme

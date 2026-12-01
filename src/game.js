@@ -33,6 +33,7 @@ const btnControls = document.getElementById('btn-controls');
 const btnCloseControls = document.getElementById('btn-close-controls');
 const btnEnterGame = document.getElementById('btn-enter-game');
 const btnLandingControls = document.getElementById('btn-landing-controls');
+const btnLandingMusic = document.getElementById('btn-landing-music');
 const btnMenu = document.getElementById('btn-menu');
 const btnFight = document.getElementById('btn-fight');
 const btnRematch = document.getElementById('btn-rematch');
@@ -321,9 +322,30 @@ btnPauseRestart.addEventListener('click', () => {
 });
 btnPauseMenu.addEventListener('click', returnToSelect);
 
-btnMusic.addEventListener('click', () => {
-  const on = sfx.toggleMusic();
+function syncMusicButtons(on) {
   btnMusic.textContent = on ? '🎵 Music ON' : '🔇 Music OFF';
+  if (btnLandingMusic) {
+    btnLandingMusic.textContent = on ? '🎵 MUSIC: ON' : '🔇 MUSIC: OFF';
+  }
+}
+
+btnMusic.addEventListener('click', () => {
+  sfx.ensureCtx();
+  const on = sfx.toggleMusic();
+  syncMusicButtons(on);
+});
+
+btnLandingMusic.addEventListener('click', () => {
+  const ctx = sfx.ensureCtx();
+  if (ctx && ctx.state === 'suspended') {
+    ctx.resume().then(() => {
+      if (!sfx.currentTrack) sfx.playMusic('menu');
+    });
+    syncMusicButtons(true);
+    return;
+  }
+  const on = sfx.toggleMusic();
+  syncMusicButtons(on);
 });
 
 btnSound.addEventListener('click', () => {
@@ -346,17 +368,19 @@ btnLandingControls.addEventListener('click', () => {
   controlsModal.classList.remove('hidden');
 });
 
-// Start menu music on first interaction if still on landing
-window.addEventListener(
-  'pointerdown',
-  () => {
-    sfx.ensureCtx();
-    if (!sfx.currentTrack && (phase === 'landing' || phase === 'select')) {
-      sfx.playMusic('menu');
-    }
-  },
-  { once: true }
-);
+// Start landing page music immediately & unlock AudioContext on first user gesture
+sfx.playMusic('menu');
+const unlockLandingAudio = () => {
+  const ctx = sfx.ensureCtx();
+  if (ctx && ctx.state === 'suspended') {
+    ctx.resume().catch(() => {});
+  }
+  if (!sfx.currentTrack && (phase === 'landing' || phase === 'select')) {
+    sfx.playMusic('menu');
+  }
+};
+window.addEventListener('pointerdown', unlockLandingAudio, { once: true });
+window.addEventListener('keydown', unlockLandingAudio, { once: true });
 
 btnControls.addEventListener('click', () => controlsModal.classList.remove('hidden'));
 btnCloseControls.addEventListener('click', () => controlsModal.classList.add('hidden'));
