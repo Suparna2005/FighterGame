@@ -1,4 +1,4 @@
-// Main Game Engine, UI Controller, Round Manager & Comic FX
+// Main Game Engine, FightKaro-inspired Commentary, Combo System, Touch & Pause Controls
 import { CHARACTERS } from './characters.js';
 import { STAGES } from './stages.js';
 import { Fighter } from './fighter.js';
@@ -10,14 +10,21 @@ const ctx = canvas.getContext('2d');
 // DOM Elements
 const selectScreen = document.getElementById('select-screen');
 const hudEl = document.getElementById('hud');
+const newsTicker = document.getElementById('news-ticker');
+const tickerText = document.getElementById('ticker-text');
+const touchControls = document.getElementById('touch-controls');
 const bannerOverlay = document.getElementById('banner-overlay');
 const bannerText = document.getElementById('banner-text');
 const bannerSub = document.getElementById('banner-sub');
 const victoryOverlay = document.getElementById('victory-overlay');
 const victoryTitle = document.getElementById('victory-title');
 const victoryQuote = document.getElementById('victory-quote');
+const victoryHeadline = document.getElementById('victory-headline');
+const pauseOverlay = document.getElementById('pause-overlay');
 const controlsModal = document.getElementById('controls-modal');
 
+const btnTouch = document.getElementById('btn-touch');
+const btnPause = document.getElementById('btn-pause');
 const btnSound = document.getElementById('btn-sound');
 const btnControls = document.getElementById('btn-controls');
 const btnCloseControls = document.getElementById('btn-close-controls');
@@ -25,6 +32,9 @@ const btnMenu = document.getElementById('btn-menu');
 const btnFight = document.getElementById('btn-fight');
 const btnRematch = document.getElementById('btn-rematch');
 const btnCharSelect = document.getElementById('btn-char-select');
+const btnResume = document.getElementById('btn-resume');
+const btnPauseRestart = document.getElementById('btn-pause-restart');
+const btnPauseMenu = document.getElementById('btn-pause-menu');
 
 const rosterGrid = document.getElementById('roster-grid');
 const stageSelect = document.getElementById('stage-select');
@@ -42,6 +52,8 @@ const p1LagEl = document.getElementById('p1-health-lag');
 const p2LagEl = document.getElementById('p2-health-lag');
 const p1SuperEl = document.getElementById('p1-super');
 const p2SuperEl = document.getElementById('p2-super');
+const p1ComboEl = document.getElementById('p1-combo');
+const p2ComboEl = document.getElementById('p2-combo');
 const p1RoundsEl = document.getElementById('p1-rounds');
 const p2RoundsEl = document.getElementById('p2-rounds');
 const timerBox = document.getElementById('timer-box');
@@ -56,26 +68,50 @@ let activePickSlot = 1;
 let selectedStageId = 'dholakpur_palace';
 
 // Match state
-let phase = 'select'; // select | intro | fighting | roundOver | matchOver
+let phase = 'select'; // select | intro | fighting | paused | roundOver | matchOver
 let roundNum = 1;
-let roundTimer = 99;
+let roundTimer = 60;
 let lastSecTick = 0;
+let lastTickerSwap = 0;
 let hitstopFrames = 0;
 let shakeAmount = 0;
 let bannerTimeout = null;
+let touchEnabled = false;
 
 let f1 = null;
 let f2 = null;
-const effects = []; // Comic text & particles
+const effects = [];
 
-// Keyboard tracking
+// Live Cartoon Breaking News Headlines
+const AMBIENT_HEADLINES = [
+  'Tuntun Aunty warns: Ladoo prices surging due to heavy arena demand!',
+  'Dholu-Bholu spotted placing bets on who lands the next DHISHUM!',
+  'Chaiwala in Furfuri Nagar reports record samosa sales during Round 1!',
+  'Cockroaches Joey, Dee Dee & Marky cheering wildly from the sidelines!',
+  'Jerry spotted stealing cheese while everyone is busy fighting!',
+  'Shinchan refuses to eat capsicum even after taking a Heavy Kick!',
+  'Crowd chanting: "ASLI SHAKTI DIKHAO!" as Shakti meters climb!'
+];
+
+function setTicker(msg) {
+  tickerText.textContent = msg;
+  lastTickerSwap = performance.now();
+}
+
+// Keyboard & Touch tracking
 const keysDown = new Set();
 const keysJustPressed = new Set();
+const touchDown = new Set();
+const touchJustPressed = new Set();
 
 window.addEventListener('keydown', (e) => {
   const code = e.code;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
     e.preventDefault();
+  }
+  if (code === 'Escape' && (phase === 'fighting' || phase === 'paused')) {
+    togglePause();
+    return;
   }
   if (!keysDown.has(code)) {
     keysJustPressed.add(code);
@@ -87,15 +123,35 @@ window.addEventListener('keyup', (e) => {
   keysDown.delete(e.code);
 });
 
+// Wire touch buttons
+document.querySelectorAll('.t-btn').forEach((btn) => {
+  const key = btn.dataset.key;
+  const press = (e) => {
+    e.preventDefault();
+    if (!touchDown.has(key)) touchJustPressed.add(key);
+    touchDown.add(key);
+  };
+  const release = (e) => {
+    e.preventDefault();
+    touchDown.delete(key);
+  };
+  btn.addEventListener('pointerdown', press);
+  btn.addEventListener('pointerup', release);
+  btn.addEventListener('pointerleave', release);
+  btn.addEventListener('pointercancel', release);
+});
+
 function getP1Input() {
+  const is1P = gameMode === '1p';
   return {
-    left: keysDown.has('KeyA'),
-    right: keysDown.has('KeyD'),
-    up: keysJustPressed.has('KeyW'),
-    down: keysDown.has('KeyS'),
-    light: keysJustPressed.has('KeyF'),
-    heavy: keysJustPressed.has('KeyG'),
-    special: keysJustPressed.has('KeyH'),
+    left: keysDown.has('KeyA') || (is1P && keysDown.has('ArrowLeft')) || touchDown.has('left'),
+    right: keysDown.has('KeyD') || (is1P && keysDown.has('ArrowRight')) || touchDown.has('right'),
+    up: keysJustPressed.has('KeyW') || (is1P && keysJustPressed.has('ArrowUp')) || touchJustPressed.has('up'),
+    down: keysDown.has('KeyS') || (is1P && keysDown.has('ArrowDown')) || touchDown.has('down'),
+    light: keysJustPressed.has('KeyF') || (is1P && keysJustPressed.has('KeyJ')) || touchJustPressed.has('light'),
+    heavy: keysJustPressed.has('KeyG') || (is1P && keysJustPressed.has('KeyK')) || touchJustPressed.has('heavy'),
+    grab: keysJustPressed.has('KeyE') || (is1P && keysJustPressed.has('KeyI')) || touchJustPressed.has('grab'),
+    special: keysJustPressed.has('KeyH') || keysJustPressed.has('Space') || (is1P && keysJustPressed.has('KeyL')) || touchJustPressed.has('special'),
     dash: keysJustPressed.has('KeyR')
   };
 }
@@ -108,6 +164,7 @@ function getP2Input() {
     down: keysDown.has('ArrowDown'),
     light: keysJustPressed.has('KeyJ'),
     heavy: keysJustPressed.has('KeyK'),
+    grab: keysJustPressed.has('KeyI'),
     special: keysJustPressed.has('KeyL'),
     dash: keysJustPressed.has('KeyU')
   };
@@ -163,7 +220,6 @@ function initSelectUI() {
     refreshSelectUI();
   });
 
-  // Re-render previews once chroma sprites finish loading
   const waitSprites = setInterval(() => {
     if (CHARACTERS.every((c) => c.sprite.ready)) {
       clearInterval(waitSprites);
@@ -214,7 +270,6 @@ function refreshSelectUI() {
   difficultyGroup.style.display = gameMode === '1p' ? 'flex' : 'none';
 }
 
-// Mode & Difficulty pills
 document.querySelectorAll('[data-mode]').forEach((btn) => {
   btn.addEventListener('click', () => {
     gameMode = btn.dataset.mode;
@@ -230,6 +285,22 @@ document.querySelectorAll('[data-diff]').forEach((btn) => {
   });
 });
 
+btnTouch.addEventListener('click', () => {
+  touchEnabled = !touchEnabled;
+  btnTouch.textContent = touchEnabled ? '📱 Touch ON' : '📱 Touch';
+  if (phase !== 'select') {
+    touchControls.classList.toggle('hidden', !touchEnabled);
+  }
+});
+
+btnPause.addEventListener('click', togglePause);
+btnResume.addEventListener('click', togglePause);
+btnPauseRestart.addEventListener('click', () => {
+  pauseOverlay.classList.add('hidden');
+  startMatch();
+});
+btnPauseMenu.addEventListener('click', returnToSelect);
+
 btnSound.addEventListener('click', () => {
   const on = sfx.toggle();
   btnSound.textContent = on ? '🔊 Sound ON' : '🔇 Sound OFF';
@@ -243,13 +314,28 @@ btnCharSelect.addEventListener('click', returnToSelect);
 btnFight.addEventListener('click', startMatch);
 btnRematch.addEventListener('click', startMatch);
 
+function togglePause() {
+  if (phase === 'fighting') {
+    phase = 'paused';
+    pauseOverlay.classList.remove('hidden');
+  } else if (phase === 'paused') {
+    phase = 'fighting';
+    lastSecTick = performance.now();
+    pauseOverlay.classList.add('hidden');
+  }
+}
+
 function returnToSelect() {
   phase = 'select';
   selectScreen.classList.remove('hidden');
   hudEl.classList.add('hidden');
+  newsTicker.classList.add('hidden');
+  touchControls.classList.add('hidden');
   victoryOverlay.classList.add('hidden');
+  pauseOverlay.classList.add('hidden');
   bannerOverlay.classList.add('hidden');
   btnMenu.classList.add('hidden');
+  btnPause.classList.add('hidden');
 }
 
 function showBanner(text, sub = '', durationMs = 1200) {
@@ -295,16 +381,21 @@ function startMatch() {
 
   selectScreen.classList.add('hidden');
   victoryOverlay.classList.add('hidden');
+  pauseOverlay.classList.add('hidden');
   hudEl.classList.remove('hidden');
+  newsTicker.classList.remove('hidden');
   btnMenu.classList.remove('hidden');
+  btnPause.classList.remove('hidden');
+  touchControls.classList.toggle('hidden', !touchEnabled);
 
+  setTicker(`LIVE FROM ${stage.name.toUpperCase()}: ${c1.name} vs ${c2.name} — Place your ladoos!`);
   startRound();
 }
 
 function startRound() {
   f1.resetForRound(280, 1);
   f2.resetForRound(820, -1);
-  roundTimer = 99;
+  roundTimer = 60;
   lastSecTick = performance.now();
   effects.length = 0;
   phase = 'intro';
@@ -327,8 +418,8 @@ function spawnEffect(word, x, y, color, shake) {
     y,
     vy: -1.6,
     color,
-    life: 28,
-    maxLife: 28
+    life: 30,
+    maxLife: 30
   });
   if (shake) {
     hitstopFrames = 4;
@@ -341,26 +432,40 @@ function rectsOverlap(a, b) {
 }
 
 function checkCombat() {
-  // P1 hitting P2
   if (!f1.hitRegistered) {
     const atk1 = f1.getAttackBox();
     if (atk1 && rectsOverlap(atk1, f2.getHurtBox())) {
       f1.hitRegistered = true;
-      f1.superMeter = Math.min(100, f1.superMeter + 12);
-      f2.takeHit(atk1, f1.facing, spawnEffect);
+      f1.superMeter = Math.min(100, f1.superMeter + 14);
+      const landed = f2.takeHit(atk1, f1.facing, spawnEffect);
+      if (landed) {
+        f1.registerLandedHit();
+        if (f1.comboCount >= 3) {
+          setTicker(`UNBELIEVABLE! ${f1.char.name} lands a ${f1.comboCount}-HIT COMBO on ${f2.char.name}!`);
+        } else if (atk1.word === 'SUPER!!') {
+          setTicker(`MEGA HIT! ${f1.char.name} unleashes ${f1.char.specialName}!!`);
+        }
+      }
     }
   }
-  // P2 hitting P1
+
   if (!f2.hitRegistered) {
     const atk2 = f2.getAttackBox();
     if (atk2 && rectsOverlap(atk2, f1.getHurtBox())) {
       f2.hitRegistered = true;
-      f2.superMeter = Math.min(100, f2.superMeter + 12);
-      f1.takeHit(atk2, f2.facing, spawnEffect);
+      f2.superMeter = Math.min(100, f2.superMeter + 14);
+      const landed = f1.takeHit(atk2, f2.facing, spawnEffect);
+      if (landed) {
+        f2.registerLandedHit();
+        if (f2.comboCount >= 3) {
+          setTicker(`CROWD GOES WILD! ${f2.char.name} chains ${f2.comboCount} hits!`);
+        } else if (atk2.word === 'SUPER!!') {
+          setTicker(`SHAKTI SURGE! ${f2.char.name} connects with ${f2.char.specialName}!!`);
+        }
+      }
     }
   }
 
-  // Push apart if overlapping
   const dist = Math.abs(f1.x - f2.x);
   if (dist < 48) {
     const push = (48 - dist) / 2;
@@ -380,10 +485,12 @@ function endRound(winner) {
     f1.roundsWon++;
     f1.state = 'victory';
     showBanner('K.O.!', `${f1.char.name} takes the round!`, 1800);
+    setTicker(`BREAKING: ${f1.char.name} flattens ${f2.char.name} in ${STAGES[selectedStageId].name}!`);
   } else if (winner === f2) {
     f2.roundsWon++;
     f2.state = 'victory';
     showBanner('K.O.!', `${f2.char.name} takes the round!`, 1800);
+    setTicker(`BREAKING: ${f2.char.name} knocks out ${f1.char.name} to thunderous applause!`);
   } else {
     showBanner('TIME UP!', 'Draw Round!', 1800);
   }
@@ -392,10 +499,12 @@ function endRound(winner) {
   setTimeout(() => {
     if (f1.roundsWon >= 2 || f2.roundsWon >= 2) {
       const champ = f1.roundsWon >= 2 ? f1 : f2;
+      const loser = champ === f1 ? f2 : f1;
       phase = 'matchOver';
       sfx.victory();
       victoryTitle.textContent = `${champ.char.name.toUpperCase()} WINS!`;
       victoryQuote.textContent = champ.char.quote;
+      victoryHeadline.textContent = `${champ.char.name} claims the ${STAGES[selectedStageId].name} Championship Belt! ${loser.char.name} demands a recount & free snacks.`;
       victoryOverlay.classList.remove('hidden');
     } else {
       roundNum++;
@@ -416,6 +525,20 @@ function updateHUD() {
   p2SuperEl.style.width = `${f2.superMeter}%`;
   timerBox.textContent = String(roundTimer).padStart(2, '0');
 
+  if (f1.comboCount >= 2) {
+    p1ComboEl.textContent = `${f1.comboCount} HIT COMBO!`;
+    p1ComboEl.classList.remove('hidden');
+  } else {
+    p1ComboEl.classList.add('hidden');
+  }
+
+  if (f2.comboCount >= 2) {
+    p2ComboEl.textContent = `${f2.comboCount} HIT COMBO!`;
+    p2ComboEl.classList.remove('hidden');
+  } else {
+    p2ComboEl.classList.add('hidden');
+  }
+
   [...p1RoundsEl.children].forEach((dot, i) => dot.classList.toggle('won', i < f1.roundsWon));
   [...p2RoundsEl.children].forEach((dot, i) => dot.classList.toggle('won', i < f2.roundsWon));
 }
@@ -430,33 +553,37 @@ function loop(now) {
     shakeAmount *= 0.82;
   }
 
-  // Render Stage
   stage.render(ctx, canvas.width, canvas.height, t);
 
   if (phase !== 'select' && f1 && f2) {
-    if (hitstopFrames > 0) {
-      hitstopFrames--;
-    } else if (phase === 'fighting') {
-      if (now - lastSecTick >= 1000) {
-        lastSecTick = now;
-        roundTimer = Math.max(0, roundTimer - 1);
-        if (roundTimer === 0) {
-          endRound(f1.health > f2.health ? f1 : f2.health > f1.health ? f2 : null);
+    if (phase === 'fighting') {
+      if (hitstopFrames > 0) {
+        hitstopFrames--;
+      } else {
+        if (now - lastSecTick >= 1000) {
+          lastSecTick = now;
+          roundTimer = Math.max(0, roundTimer - 1);
+          if (roundTimer === 0) {
+            endRound(f1.health > f2.health ? f1 : f2.health > f1.health ? f2 : null);
+          }
         }
+        if (now - lastTickerSwap > 6500) {
+          const msg = AMBIENT_HEADLINES[Math.floor(Math.random() * AMBIENT_HEADLINES.length)];
+          setTicker(msg);
+        }
+
+        f1.update(getP1Input(), f2, spawnEffect);
+        f2.update(getP2Input(), f1, spawnEffect);
+        checkCombat();
+
+        if (f1.health <= 0) endRound(f2);
+        else if (f2.health <= 0) endRound(f1);
       }
-
-      f1.update(getP1Input(), f2, spawnEffect);
-      f2.update(getP2Input(), f1, spawnEffect);
-      checkCombat();
-
-      if (f1.health <= 0) endRound(f2);
-      else if (f2.health <= 0) endRound(f1);
     }
 
     f1.draw(ctx, t);
     f2.draw(ctx, t);
 
-    // Draw Comic Impact Words
     for (let i = effects.length - 1; i >= 0; i--) {
       const ef = effects[i];
       ef.y += ef.vy;
@@ -480,6 +607,7 @@ function loop(now) {
 
   ctx.restore();
   keysJustPressed.clear();
+  touchJustPressed.clear();
   requestAnimationFrame(loop);
 }
 

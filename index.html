@@ -15,6 +15,8 @@
         <h1>CARTOON CLASH</h1>
       </div>
       <div class="top-controls">
+        <button id="btn-touch" class="icon-btn" title="Toggle On-Screen Touch Controls">📱 Touch</button>
+        <button id="btn-pause" class="icon-btn hidden" title="Pause (Esc)">⏸ Pause</button>
         <button id="btn-sound" class="icon-btn" title="Toggle Sound">🔊 Sound ON</button>
         <button id="btn-controls" class="icon-btn" title="Show Controls">🎮 Controls</button>
         <button id="btn-menu" class="icon-btn hidden" title="Back to Select">🏠 Menu</button>
@@ -42,13 +44,14 @@
             </div>
             <div class="super-bar-outer">
               <div id="p1-super" class="super-fill"></div>
-              <span class="super-label">SUPER</span>
+              <span class="super-label">SHAKTI / SUPER</span>
             </div>
+            <div id="p1-combo" class="combo-badge hidden">2 HIT COMBO!</div>
           </div>
 
           <!-- Center Timer & Stage -->
           <div class="center-hud">
-            <div id="timer-box">99</div>
+            <div id="timer-box">60</div>
             <div id="stage-tag">DHOLAKPUR PALACE</div>
           </div>
 
@@ -66,9 +69,34 @@
             </div>
             <div class="super-bar-outer">
               <div id="p2-super" class="super-fill"></div>
-              <span class="super-label">SUPER</span>
+              <span class="super-label">SHAKTI / SUPER</span>
             </div>
+            <div id="p2-combo" class="combo-badge hidden">2 HIT COMBO!</div>
           </div>
+        </div>
+      </div>
+
+      <!-- Live Breaking News Ticker -->
+      <div id="news-ticker" class="hidden">
+        <span class="ticker-badge">BREAKING NEWS</span>
+        <span id="ticker-text">LIVE FROM DHOLAKPUR: Fighters entering the arena!</span>
+      </div>
+
+      <!-- On-Screen Touch Controls -->
+      <div id="touch-controls" class="hidden">
+        <div class="touch-dpad">
+          <button class="t-btn" data-key="left">◀</button>
+          <div class="touch-vert">
+            <button class="t-btn" data-key="up">▲</button>
+            <button class="t-btn" data-key="down">🛡</button>
+          </div>
+          <button class="t-btn" data-key="right">▶</button>
+        </div>
+        <div class="touch-actions">
+          <button class="t-btn act-punch" data-key="light">PUNCH</button>
+          <button class="t-btn act-kick" data-key="heavy">KICK</button>
+          <button class="t-btn act-grab" data-key="grab">GRAB</button>
+          <button class="t-btn act-super" data-key="special">SUPER</button>
         </div>
       </div>
 
@@ -134,9 +162,25 @@
           <div class="victory-crown">🏆</div>
           <h2 id="victory-title">CHHOTA BHEEM WINS!</h2>
           <p id="victory-quote">"Dholakpur ki shaan!"</p>
+          <div id="victory-news" class="victory-news">
+            <strong>📰 CARTOON TIMES FLASH:</strong>
+            <span id="victory-headline">Bheem takes home the Golden Ladoo Belt!</span>
+          </div>
           <div class="victory-actions">
             <button id="btn-rematch" class="fight-btn">REMATCH</button>
             <button id="btn-char-select" class="secondary-btn">CHARACTER SELECT</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="hidden">
+        <div class="modal-card">
+          <h3>⏸ MATCH PAUSED</h3>
+          <div class="victory-actions">
+            <button id="btn-resume" class="fight-btn">RESUME</button>
+            <button id="btn-pause-restart" class="secondary-btn">RESTART</button>
+            <button id="btn-pause-menu" class="secondary-btn">CHARACTER SELECT</button>
           </div>
         </div>
       </div>
@@ -147,26 +191,26 @@
           <h3>🎮 Fighter Controls</h3>
           <div class="controls-columns">
             <div class="ctrl-col">
-              <h4 class="p1-txt">Player 1</h4>
+              <h4 class="p1-txt">1P Mode / Player 1</h4>
               <ul>
                 <li><span>Move Left / Right</span><kbd>A</kbd> / <kbd>D</kbd></li>
-                <li><span>Jump</span><kbd>W</kbd></li>
-                <li><span>Crouch / Block</span><kbd>S</kbd> (or hold Back)</li>
-                <li><span>Light Punch</span><kbd>F</kbd></li>
-                <li><span>Heavy Kick</span><kbd>G</kbd></li>
-                <li><span>Special Move (50% Super)</span><kbd>H</kbd></li>
+                <li><span>Jump / Block</span><kbd>W</kbd> / <kbd>S</kbd> (or Back)</li>
+                <li><span>Punch (Chain x3!)</span><kbd>F</kbd> or <kbd>J</kbd> (1P)</li>
+                <li><span>Kick / Sweep (<kbd>S</kbd>+<kbd>G</kbd>)</span><kbd>G</kbd> or <kbd>K</kbd> (1P)</li>
+                <li><span>Grab (Breaks Block!)</span><kbd>E</kbd> or <kbd>I</kbd> (1P)</li>
+                <li><span>Super Move</span><kbd>H</kbd> or <kbd>Space</kbd></li>
                 <li><span>Dash</span><kbd>R</kbd></li>
               </ul>
             </div>
             <div class="ctrl-col">
-              <h4 class="p2-txt">Player 2 (2P Mode)</h4>
+              <h4 class="p2-txt">Player 2 (2P Local)</h4>
               <ul>
                 <li><span>Move Left / Right</span><kbd>←</kbd> / <kbd>→</kbd></li>
-                <li><span>Jump</span><kbd>↑</kbd></li>
-                <li><span>Crouch / Block</span><kbd>↓</kbd> (or hold Back)</li>
-                <li><span>Light Punch</span><kbd>J</kbd></li>
-                <li><span>Heavy Kick</span><kbd>K</kbd></li>
-                <li><span>Special Move (50% Super)</span><kbd>L</kbd></li>
+                <li><span>Jump / Block</span><kbd>↑</kbd> / <kbd>↓</kbd> (or Back)</li>
+                <li><span>Punch (Chain x3!)</span><kbd>J</kbd></li>
+                <li><span>Kick / Sweep (<kbd>↓</kbd>+<kbd>K</kbd>)</span><kbd>K</kbd></li>
+                <li><span>Grab (Breaks Block!)</span><kbd>I</kbd></li>
+                <li><span>Super Move</span><kbd>L</kbd></li>
                 <li><span>Dash</span><kbd>U</kbd></li>
               </ul>
             </div>
@@ -178,8 +222,8 @@
 
     <!-- Bottom Quick Controls Bar -->
     <footer id="controls-strip">
-      <span><strong>P1:</strong> <kbd>A</kbd><kbd>D</kbd> Move · <kbd>W</kbd> Jump · <kbd>S</kbd> Block · <kbd>F</kbd> Punch · <kbd>G</kbd> Kick · <kbd>H</kbd> Special · <kbd>R</kbd> Dash</span>
-      <span><strong>P2:</strong> <kbd>←</kbd><kbd>→</kbd> Move · <kbd>↑</kbd> Jump · <kbd>↓</kbd> Block · <kbd>J</kbd> Punch · <kbd>K</kbd> Kick · <kbd>L</kbd> Special · <kbd>U</kbd> Dash</span>
+      <span><strong>1P / P1:</strong> <kbd>WASD</kbd> Move · <kbd>F/J</kbd> Punch · <kbd>G/K</kbd> Kick · <kbd>S+G</kbd> Sweep · <kbd>E/I</kbd> Grab · <kbd>H/Space</kbd> Super · <kbd>R</kbd> Dash</span>
+      <span><strong>P2:</strong> <kbd>Arrows</kbd> Move · <kbd>J</kbd> Punch · <kbd>K</kbd> Kick · <kbd>I</kbd> Grab · <kbd>L</kbd> Super · <kbd>Esc</kbd> Pause</span>
     </footer>
   </div>
 

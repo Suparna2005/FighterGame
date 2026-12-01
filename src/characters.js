@@ -149,6 +149,16 @@ function drawCharacterSprite(ctx, sprite, state, t, targetHeight, auraColor) {
     rot = 0.18;
     scaleX = 1.14;
     scaleY = 0.96;
+  } else if (state === 'sweep') {
+    offsetX = 28;
+    offsetY = 12;
+    rot = 0.35;
+    scaleY = 0.78;
+    scaleX = 1.18;
+  } else if (state === 'grab') {
+    offsetX = 30;
+    rot = 0.14;
+    scaleX = 1.12;
   } else if (state === 'special') {
     offsetX = 40;
     scaleX = 1.16 + Math.sin(t * 30) * 0.04;
