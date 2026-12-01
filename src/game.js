@@ -36,6 +36,7 @@ const btnEnterGame = document.getElementById('btn-enter-game');
 const btnLandingControls = document.getElementById('btn-landing-controls');
 const btnLandingMusic = document.getElementById('btn-landing-music');
 const btnMenu = document.getElementById('btn-menu');
+const btnHome = document.getElementById('btn-home');
 const btnFight = document.getElementById('btn-fight');
 const btnRematch = document.getElementById('btn-rematch');
 const btnCharSelect = document.getElementById('btn-char-select');
@@ -313,7 +314,8 @@ function initRealisticIcons() {
   setBtnContent(btnMusic, 'musicOn', 'Music ON');
   setBtnContent(btnSound, 'sfxOn', 'SFX ON');
   setBtnContent(btnControls, 'gamepad', 'Controls');
-  setBtnContent(btnMenu, 'home', 'Menu');
+  setBtnContent(btnMenu, 'gamepad', 'Select');
+  setBtnContent(btnHome, 'home', 'Home');
   setBtnContent(btnEnterGame, 'play', 'PLAY NOW');
   setBtnContent(btnLandingControls, 'gamepad', 'CONTROLS');
   setBtnContent(btnLandingMusic, 'musicOn', 'MUSIC: ON');
@@ -386,6 +388,7 @@ btnEnterGame.addEventListener('click', () => {
   sfx.playMusic('menu');
   landingScreen.classList.add('hidden');
   selectScreen.classList.remove('hidden');
+  btnHome.classList.remove('hidden');
   phase = 'select';
   refreshSelectUI();
 });
@@ -414,6 +417,7 @@ btnControls.addEventListener('click', () => controlsModal.classList.remove('hidd
 btnCloseControls.addEventListener('click', () => controlsModal.classList.add('hidden'));
 
 btnMenu.addEventListener('click', returnToSelect);
+btnHome.addEventListener('click', returnToLanding);
 btnCharSelect.addEventListener('click', returnToSelect);
 btnFight.addEventListener('click', startMatch);
 btnRematch.addEventListener('click', startMatch);
@@ -431,11 +435,29 @@ function togglePause() {
   }
 }
 
+function returnToLanding() {
+  phase = 'landing';
+  sfx.playMusic('menu');
+  landingScreen.classList.remove('hidden');
+  selectScreen.classList.add('hidden');
+  hudEl.classList.add('hidden');
+  newsTicker.classList.add('hidden');
+  touchControls.classList.add('hidden');
+  victoryOverlay.classList.add('hidden');
+  pauseOverlay.classList.add('hidden');
+  bannerOverlay.classList.add('hidden');
+  btnMenu.classList.add('hidden');
+  btnHome.classList.add('hidden');
+  btnPause.classList.add('hidden');
+  controlsStrip.classList.add('hidden');
+}
+
 function returnToSelect() {
   phase = 'select';
   sfx.playMusic('menu');
   landingScreen.classList.add('hidden');
   selectScreen.classList.remove('hidden');
+  btnHome.classList.remove('hidden');
   hudEl.classList.add('hidden');
   newsTicker.classList.add('hidden');
   touchControls.classList.add('hidden');
