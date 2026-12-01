@@ -17,7 +17,8 @@
       <div class="top-controls">
         <button id="btn-touch" class="icon-btn" title="Toggle On-Screen Touch Controls">📱 Touch</button>
         <button id="btn-pause" class="icon-btn hidden" title="Pause (Esc)">⏸ Pause</button>
-        <button id="btn-sound" class="icon-btn" title="Toggle Sound">🔊 Sound ON</button>
+        <button id="btn-music" class="icon-btn" title="Toggle Music">🎵 Music ON</button>
+        <button id="btn-sound" class="icon-btn" title="Toggle Sound">🔊 SFX ON</button>
         <button id="btn-controls" class="icon-btn" title="Show Controls">🎮 Controls</button>
         <button id="btn-menu" class="icon-btn hidden" title="Back to Select">🏠 Menu</button>
       </div>
@@ -106,8 +107,27 @@
         <div id="banner-sub"></div>
       </div>
 
+      <!-- Landing Page -->
+      <div id="landing-screen">
+        <div class="landing-badge">🔥 WORLD ARENA EDITION</div>
+        <h2 class="landing-title">CARTOON CLASH</h2>
+        <p class="landing-sub">Bheem, Kalia, Motu, Oggy, Tom &amp; Shinchan battle in their real iconic worlds with custom theme music!</p>
+        <div class="landing-cast">
+          <img src="assets/chars/bheem.jpg" alt="Chhota Bheem" />
+          <img src="assets/chars/kalia.jpg" alt="Kalia" />
+          <img src="assets/chars/motu.jpg" alt="Motu" />
+          <img src="assets/chars/oggy.jpg" alt="Oggy" />
+          <img src="assets/chars/tom.jpg" alt="Tom" />
+          <img src="assets/chars/shinchan.jpg" alt="Shinchan" />
+        </div>
+        <div class="landing-actions">
+          <button id="btn-enter-game" class="fight-btn landing-cta">▶ ENTER ARENA</button>
+          <button id="btn-landing-controls" class="secondary-btn">🎮 HOW TO PLAY</button>
+        </div>
+      </div>
+
       <!-- Character & Mode Select Screen -->
-      <div id="select-screen">
+      <div id="select-screen" class="hidden">
         <div class="select-header">
           <h2>CHOOSE YOUR FIGHTER &amp; WORLD</h2>
           <div class="mode-bar">

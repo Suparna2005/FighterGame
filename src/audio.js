@@ -1,13 +1,16 @@
-// Procedural Web Audio API sound effects for arcade cartoon combat
+// Procedural Web Audio API Sound Effects & Multi-Track Cartoon Theme Sequencer
 
 class SoundFX {
   constructor() {
     this.ctx = null;
     this.enabled = true;
+    this.musicEnabled = true;
+    this.currentTrack = null;
+    this.stepIdx = 0;
+    this.timerId = null;
   }
 
   ensureCtx() {
-    if (!this.enabled) return null;
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) {
@@ -25,7 +28,18 @@ class SoundFX {
     return this.enabled;
   }
 
+  toggleMusic() {
+    this.musicEnabled = !this.musicEnabled;
+    if (!this.musicEnabled) {
+      this.stopMusic(false);
+    } else if (this.currentTrack) {
+      this.playMusic(this.currentTrack);
+    }
+    return this.musicEnabled;
+  }
+
   playTone({ freq = 300, endFreq = 120, duration = 0.12, type = 'square', gain = 0.16, delay = 0 }) {
+    if (!this.enabled) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime + delay;
@@ -44,7 +58,86 @@ class SoundFX {
     osc.stop(now + duration + 0.01);
   }
 
+  playMusicNote(freq, duration, type = 'triangle', gain = 0.075) {
+    if (!this.musicEnabled || !freq) return;
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+
+    g.gain.setValueAtTime(gain, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.92);
+
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  }
+
+  playDrum(isKick) {
+    if (!this.musicEnabled) return;
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(isKick ? 140 : 260, now);
+    osc.frequency.exponentialRampToValueAtTime(isKick ? 42 : 95, now + 0.09);
+    g.gain.setValueAtTime(isKick ? 0.12 : 0.06, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.1);
+  }
+
+  playMusic(trackId) {
+    this.currentTrack = trackId;
+    if (this.timerId) {
+      clearInterval(this.timerId);
+      this.timerId = null;
+    }
+    if (!this.musicEnabled) return;
+
+    const track = TRACKS[trackId] || TRACKS.menu;
+    this.stepIdx = 0;
+    const stepMs = Math.round((60 / track.bpm / 2) * 1000);
+
+    this.timerId = setInterval(() => {
+      if (!this.musicEnabled) return;
+      const i = this.stepIdx % track.lead.length;
+      const leadFreq = track.lead[i];
+      const bassFreq = track.bass[i % track.bass.length];
+
+      if (leadFreq) {
+        this.playMusicNote(leadFreq, stepMs / 1000, track.leadType || 'square', 0.055);
+      }
+      if (bassFreq) {
+        this.playMusicNote(bassFreq, stepMs / 1000, 'triangle', 0.065);
+      }
+      if (track.drums[i % track.drums.length] === 1) {
+        this.playDrum(true);
+      } else if (track.drums[i % track.drums.length] === 2) {
+        this.playDrum(false);
+      }
+      this.stepIdx++;
+    }, stepMs);
+  }
+
+  stopMusic(clearTrack = true) {
+    if (this.timerId) {
+      clearInterval(this.timerId);
+      this.timerId = null;
+    }
+    if (clearTrack) this.currentTrack = null;
+  }
+
   playNoise({ duration = 0.1, gain = 0.18, filterFreq = 800 }) {
+    if (!this.enabled) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const bufferSize = Math.floor(ctx.sampleRate * duration);
@@ -122,5 +215,63 @@ class SoundFX {
     });
   }
 }
+
+// Cartoon-inspired looping arcade themes (frequencies in Hz, 0 = rest)
+const TRACKS = {
+  menu: {
+    bpm: 132,
+    leadType: 'triangle',
+    lead: [392, 0, 494, 587, 659, 0, 587, 494, 523, 0, 659, 784, 659, 587, 494, 0],
+    bass: [196, 196, 247, 247, 262, 262, 220, 196],
+    drums: [1, 0, 2, 0, 1, 1, 2, 0]
+  },
+  // Chhota Bheem / Dholakpur heroic dholak-style theme
+  dholakpur_palace: {
+    bpm: 148,
+    leadType: 'square',
+    lead: [523, 587, 659, 659, 784, 659, 587, 523, 587, 659, 587, 523, 440, 523, 587, 0],
+    bass: [131, 196, 131, 196, 147, 220, 131, 196],
+    drums: [1, 2, 1, 0, 1, 2, 1, 2]
+  },
+  dholakpur_akhada: {
+    bpm: 152,
+    leadType: 'sawtooth',
+    lead: [440, 523, 587, 659, 587, 523, 440, 392, 440, 523, 659, 784, 659, 587, 523, 0],
+    bass: [110, 165, 110, 165, 131, 196, 110, 165],
+    drums: [1, 2, 1, 2, 1, 1, 2, 0]
+  },
+  // Oggy bouncy slapstick cartoon title groove
+  oggy_house: {
+    bpm: 162,
+    leadType: 'triangle',
+    lead: [523, 0, 659, 622, 659, 0, 784, 0, 698, 659, 587, 523, 494, 587, 523, 0],
+    bass: [131, 262, 165, 262, 147, 294, 196, 247],
+    drums: [1, 2, 1, 2, 1, 2, 1, 2]
+  },
+  // Furfuri Nagar upbeat comedy street beat
+  furfuri_nagar: {
+    bpm: 144,
+    leadType: 'square',
+    lead: [494, 523, 587, 0, 659, 587, 523, 494, 440, 494, 523, 587, 523, 494, 440, 0],
+    bass: [147, 220, 147, 220, 131, 196, 110, 165],
+    drums: [1, 0, 2, 1, 1, 0, 2, 2]
+  },
+  // Tom & Jerry fast classic chase ragtime
+  living_room: {
+    bpm: 168,
+    leadType: 'triangle',
+    lead: [587, 659, 698, 784, 698, 659, 587, 523, 587, 659, 784, 880, 784, 698, 659, 0],
+    bass: [147, 294, 196, 294, 131, 262, 196, 247],
+    drums: [1, 2, 1, 2, 1, 2, 1, 2]
+  },
+  // Shinchan Kasukabe superhero synth
+  kasukabe: {
+    bpm: 156,
+    leadType: 'square',
+    lead: [659, 659, 784, 0, 880, 784, 659, 587, 523, 587, 659, 784, 659, 587, 523, 0],
+    bass: [165, 165, 196, 196, 131, 131, 147, 196],
+    drums: [1, 0, 2, 0, 1, 1, 2, 0]
+  }
+};
 
 export const sfx = new SoundFX();

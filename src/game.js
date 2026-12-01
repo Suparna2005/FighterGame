@@ -8,6 +8,7 @@ const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
 
 // DOM Elements
+const landingScreen = document.getElementById('landing-screen');
 const selectScreen = document.getElementById('select-screen');
 const hudEl = document.getElementById('hud');
 const newsTicker = document.getElementById('news-ticker');
@@ -25,9 +26,12 @@ const controlsModal = document.getElementById('controls-modal');
 
 const btnTouch = document.getElementById('btn-touch');
 const btnPause = document.getElementById('btn-pause');
+const btnMusic = document.getElementById('btn-music');
 const btnSound = document.getElementById('btn-sound');
 const btnControls = document.getElementById('btn-controls');
 const btnCloseControls = document.getElementById('btn-close-controls');
+const btnEnterGame = document.getElementById('btn-enter-game');
+const btnLandingControls = document.getElementById('btn-landing-controls');
 const btnMenu = document.getElementById('btn-menu');
 const btnFight = document.getElementById('btn-fight');
 const btnRematch = document.getElementById('btn-rematch');
@@ -68,7 +72,7 @@ let activePickSlot = 1;
 let selectedStageId = 'dholakpur_palace';
 
 // Match state
-let phase = 'select'; // select | intro | fighting | paused | roundOver | matchOver
+let phase = 'landing'; // landing | select | intro | fighting | paused | roundOver | matchOver
 let roundNum = 1;
 let roundTimer = 60;
 let lastSecTick = 0;
@@ -288,7 +292,7 @@ document.querySelectorAll('[data-diff]').forEach((btn) => {
 btnTouch.addEventListener('click', () => {
   touchEnabled = !touchEnabled;
   btnTouch.textContent = touchEnabled ? '📱 Touch ON' : '📱 Touch';
-  if (phase !== 'select') {
+  if (phase !== 'select' && phase !== 'landing') {
     touchControls.classList.toggle('hidden', !touchEnabled);
   }
 });
@@ -301,10 +305,42 @@ btnPauseRestart.addEventListener('click', () => {
 });
 btnPauseMenu.addEventListener('click', returnToSelect);
 
+btnMusic.addEventListener('click', () => {
+  const on = sfx.toggleMusic();
+  btnMusic.textContent = on ? '🎵 Music ON' : '🔇 Music OFF';
+});
+
 btnSound.addEventListener('click', () => {
   const on = sfx.toggle();
-  btnSound.textContent = on ? '🔊 Sound ON' : '🔇 Sound OFF';
+  btnSound.textContent = on ? '🔊 SFX ON' : '🔇 SFX OFF';
 });
+
+btnEnterGame.addEventListener('click', () => {
+  sfx.ensureCtx();
+  sfx.playMusic('menu');
+  landingScreen.classList.add('hidden');
+  selectScreen.classList.remove('hidden');
+  phase = 'select';
+  refreshSelectUI();
+});
+
+btnLandingControls.addEventListener('click', () => {
+  sfx.ensureCtx();
+  if (!sfx.currentTrack) sfx.playMusic('menu');
+  controlsModal.classList.remove('hidden');
+});
+
+// Start menu music on first interaction if still on landing
+window.addEventListener(
+  'pointerdown',
+  () => {
+    sfx.ensureCtx();
+    if (!sfx.currentTrack && (phase === 'landing' || phase === 'select')) {
+      sfx.playMusic('menu');
+    }
+  },
+  { once: true }
+);
 
 btnControls.addEventListener('click', () => controlsModal.classList.remove('hidden'));
 btnCloseControls.addEventListener('click', () => controlsModal.classList.add('hidden'));
@@ -317,16 +353,20 @@ btnRematch.addEventListener('click', startMatch);
 function togglePause() {
   if (phase === 'fighting') {
     phase = 'paused';
+    sfx.stopMusic(false);
     pauseOverlay.classList.remove('hidden');
   } else if (phase === 'paused') {
     phase = 'fighting';
     lastSecTick = performance.now();
+    sfx.playMusic(selectedStageId);
     pauseOverlay.classList.add('hidden');
   }
 }
 
 function returnToSelect() {
   phase = 'select';
+  sfx.playMusic('menu');
+  landingScreen.classList.add('hidden');
   selectScreen.classList.remove('hidden');
   hudEl.classList.add('hidden');
   newsTicker.classList.add('hidden');
@@ -389,6 +429,7 @@ function startMatch() {
   touchControls.classList.toggle('hidden', !touchEnabled);
 
   setTicker(`LIVE FROM ${stage.name.toUpperCase()}: ${c1.name} vs ${c2.name} — Place your ladoos!`);
+  sfx.playMusic(selectedStageId);
   startRound();
 }
 
@@ -555,7 +596,7 @@ function loop(now) {
 
   stage.render(ctx, canvas.width, canvas.height, t);
 
-  if (phase !== 'select' && f1 && f2) {
+  if (phase !== 'select' && phase !== 'landing' && f1 && f2) {
     if (phase === 'fighting') {
       if (hitstopFrames > 0) {
         hitstopFrames--;
