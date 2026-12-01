@@ -3,6 +3,7 @@ import { CHARACTERS } from './characters.js';
 import { STAGES } from './stages.js';
 import { Fighter } from './fighter.js';
 import { sfx } from './audio.js';
+import { ICONS, setBtnContent } from './icons.js';
 
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
@@ -306,9 +307,36 @@ document.querySelectorAll('[data-diff]').forEach((btn) => {
   });
 });
 
+function initRealisticIcons() {
+  setBtnContent(btnTouch, 'touch', 'Touch');
+  setBtnContent(btnPause, 'pause', 'Pause');
+  setBtnContent(btnMusic, 'musicOn', 'Music ON');
+  setBtnContent(btnSound, 'sfxOn', 'SFX ON');
+  setBtnContent(btnControls, 'gamepad', 'Controls');
+  setBtnContent(btnMenu, 'home', 'Menu');
+  setBtnContent(btnEnterGame, 'play', 'PLAY NOW');
+  setBtnContent(btnLandingControls, 'gamepad', 'CONTROLS');
+  setBtnContent(btnLandingMusic, 'musicOn', 'MUSIC: ON');
+
+  const crown = document.getElementById('victory-crown');
+  if (crown) crown.innerHTML = ICONS.trophy;
+  const newsTitle = document.getElementById('victory-news-title');
+  if (newsTitle) newsTitle.innerHTML = `${ICONS.news}<span>CARTOON TIMES FLASH:</span>`;
+  const pauseH = document.getElementById('pause-heading');
+  if (pauseH) pauseH.innerHTML = `${ICONS.pause}<span>MATCH PAUSED</span>`;
+  const ctrlH = document.getElementById('controls-heading');
+  if (ctrlH) ctrlH.innerHTML = `${ICONS.gamepad}<span>Fighter Controls</span>`;
+
+  const touchMap = { left: ICONS.arrowLeft, right: ICONS.arrowRight, up: ICONS.arrowUp, down: ICONS.shield };
+  Object.entries(touchMap).forEach(([k, svg]) => {
+    const b = document.querySelector(`.t-btn[data-key="${k}"]`);
+    if (b) b.innerHTML = svg;
+  });
+}
+
 btnTouch.addEventListener('click', () => {
   touchEnabled = !touchEnabled;
-  btnTouch.textContent = touchEnabled ? '📱 Touch ON' : '📱 Touch';
+  setBtnContent(btnTouch, 'touch', touchEnabled ? 'Touch ON' : 'Touch');
   if (phase !== 'select' && phase !== 'landing') {
     touchControls.classList.toggle('hidden', !touchEnabled);
   }
@@ -323,9 +351,9 @@ btnPauseRestart.addEventListener('click', () => {
 btnPauseMenu.addEventListener('click', returnToSelect);
 
 function syncMusicButtons(on) {
-  btnMusic.textContent = on ? '🎵 Music ON' : '🔇 Music OFF';
+  setBtnContent(btnMusic, on ? 'musicOn' : 'musicOff', on ? 'Music ON' : 'Music OFF');
   if (btnLandingMusic) {
-    btnLandingMusic.textContent = on ? '🎵 MUSIC: ON' : '🔇 MUSIC: OFF';
+    setBtnContent(btnLandingMusic, on ? 'musicOn' : 'musicOff', on ? 'MUSIC: ON' : 'MUSIC: OFF');
   }
 }
 
@@ -350,7 +378,7 @@ btnLandingMusic.addEventListener('click', () => {
 
 btnSound.addEventListener('click', () => {
   const on = sfx.toggle();
-  btnSound.textContent = on ? '🔊 SFX ON' : '🔇 SFX OFF';
+  setBtnContent(btnSound, on ? 'sfxOn' : 'sfxOff', on ? 'SFX ON' : 'SFX OFF');
 });
 
 btnEnterGame.addEventListener('click', () => {
@@ -694,5 +722,6 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
+initRealisticIcons();
 initSelectUI();
 requestAnimationFrame(loop);

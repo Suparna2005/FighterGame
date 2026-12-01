@@ -18,12 +18,12 @@
         <h1>CARTOON CLASH</h1>
       </div>
       <div class="top-controls">
-        <button id="btn-touch" class="icon-btn" title="Toggle On-Screen Touch Controls">📱 Touch</button>
-        <button id="btn-pause" class="icon-btn hidden" title="Pause (Esc)">⏸ Pause</button>
-        <button id="btn-music" class="icon-btn" title="Toggle Music">🎵 Music ON</button>
-        <button id="btn-sound" class="icon-btn" title="Toggle Sound">🔊 SFX ON</button>
-        <button id="btn-controls" class="icon-btn" title="Show Controls">🎮 Controls</button>
-        <button id="btn-menu" class="icon-btn hidden" title="Back to Select">🏠 Menu</button>
+        <button id="btn-touch" class="icon-btn" title="Toggle On-Screen Touch Controls">Touch</button>
+        <button id="btn-pause" class="icon-btn hidden" title="Pause (Esc)">Pause</button>
+        <button id="btn-music" class="icon-btn" title="Toggle Music">Music ON</button>
+        <button id="btn-sound" class="icon-btn" title="Toggle Sound">SFX ON</button>
+        <button id="btn-controls" class="icon-btn" title="Show Controls">Controls</button>
+        <button id="btn-menu" class="icon-btn hidden" title="Back to Select">Menu</button>
       </div>
     </header>
 
@@ -125,9 +125,9 @@
           <div class="cast-card"><img src="assets/chars/shinchan.jpg" alt="Shinchan" /><span>SHINCHAN</span></div>
         </div>
         <div class="landing-actions">
-          <button id="btn-enter-game" class="fight-btn landing-cta">▶ PLAY NOW</button>
-          <button id="btn-landing-controls" class="secondary-btn">🎮 CONTROLS</button>
-          <button id="btn-landing-music" class="secondary-btn">🎵 MUSIC: ON</button>
+          <button id="btn-enter-game" class="fight-btn landing-cta">PLAY NOW</button>
+          <button id="btn-landing-controls" class="secondary-btn">CONTROLS</button>
+          <button id="btn-landing-music" class="secondary-btn">MUSIC: ON</button>
         </div>
       </div>
 
@@ -186,11 +186,11 @@
       <!-- Post-Match Overlay -->
       <div id="victory-overlay" class="hidden">
         <div class="victory-box">
-          <div class="victory-crown">🏆</div>
+          <div id="victory-crown" class="victory-crown"></div>
           <h2 id="victory-title">CHHOTA BHEEM WINS!</h2>
           <p id="victory-quote">"Dholakpur ki shaan!"</p>
           <div id="victory-news" class="victory-news">
-            <strong>📰 CARTOON TIMES FLASH:</strong>
+            <strong id="victory-news-title">CARTOON TIMES FLASH:</strong>
             <span id="victory-headline">Bheem takes home the Golden Ladoo Belt!</span>
           </div>
           <div class="victory-actions">
@@ -203,7 +203,7 @@
       <!-- Pause Overlay -->
       <div id="pause-overlay" class="hidden">
         <div class="modal-card">
-          <h3>⏸ MATCH PAUSED</h3>
+          <h3 id="pause-heading">MATCH PAUSED</h3>
           <div class="victory-actions">
             <button id="btn-resume" class="fight-btn">RESUME</button>
             <button id="btn-pause-restart" class="secondary-btn">RESTART</button>
@@ -215,7 +215,7 @@
       <!-- Controls Modal -->
       <div id="controls-modal" class="hidden">
         <div class="modal-card">
-          <h3>🎮 Fighter Controls</h3>
+          <h3 id="controls-heading">Fighter Controls</h3>
           <div class="controls-columns">
             <div class="ctrl-col">
               <h4 class="p1-txt">1P Mode / Player 1</h4>
