@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cartoon Clash: World Arenas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Top Arcade Header -->
+    <header id="top-bar">
+      <div class="brand">
+        <span class="brand-badge">ARCADE</span>
+        <h1>CARTOON CLASH</h1>
+      </div>
+      <div class="top-controls">
+        <button id="btn-sound" class="icon-btn" title="Toggle Sound">🔊 Sound ON</button>
+        <button id="btn-controls" class="icon-btn" title="Show Controls">🎮 Controls</button>
+        <button id="btn-menu" class="icon-btn hidden" title="Back to Select">🏠 Menu</button>
+      </div>
+    </header>
+
+    <!-- Main Stage Viewport -->
+    <main id="arena-container">
+      <canvas id="game-canvas" width="1100" height="600"></canvas>
+
+      <!-- In-Game HUD Overlay -->
+      <div id="hud" class="hidden">
+        <div class="hud-row">
+          <!-- Player 1 HUD -->
+          <div class="fighter-hud p1">
+            <div class="hud-name-row">
+              <span id="p1-name" class="fighter-name">CHHOTA BHEEM</span>
+              <div id="p1-rounds" class="round-dots">
+                <span class="dot"></span><span class="dot"></span>
+              </div>
+            </div>
+            <div class="health-bar-outer">
+              <div id="p1-health-lag" class="health-lag"></div>
+              <div id="p1-health" class="health-fill"></div>
+            </div>
+            <div class="super-bar-outer">
+              <div id="p1-super" class="super-fill"></div>
+              <span class="super-label">SUPER</span>
+            </div>
+          </div>
+
+          <!-- Center Timer & Stage -->
+          <div class="center-hud">
+            <div id="timer-box">99</div>
+            <div id="stage-tag">DHOLAKPUR PALACE</div>
+          </div>
+
+          <!-- Player 2 HUD -->
+          <div class="fighter-hud p2">
+            <div class="hud-name-row">
+              <div id="p2-rounds" class="round-dots">
+                <span class="dot"></span><span class="dot"></span>
+              </div>
+              <span id="p2-name" class="fighter-name">KALIA</span>
+            </div>
+            <div class="health-bar-outer">
+              <div id="p2-health-lag" class="health-lag"></div>
+              <div id="p2-health" class="health-fill"></div>
+            </div>
+            <div class="super-bar-outer">
+              <div id="p2-super" class="super-fill"></div>
+              <span class="super-label">SUPER</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Banner (ROUND 1 / FIGHT / KO) -->
+      <div id="banner-overlay" class="hidden">
+        <div id="banner-text">ROUND 1</div>
+        <div id="banner-sub"></div>
+      </div>
+
+      <!-- Character & Mode Select Screen -->
+      <div id="select-screen">
+        <div class="select-header">
+          <h2>CHOOSE YOUR FIGHTER &amp; WORLD</h2>
+          <div class="mode-bar">
+            <div class="mode-group">
+              <label>Mode:</label>
+              <button class="pill active" data-mode="1p">1P vs CPU</button>
+              <button class="pill" data-mode="2p">2P Local</button>
+            </div>
+            <div class="mode-group" id="difficulty-group">
+              <label>CPU:</label>
+              <button class="pill" data-diff="easy">Easy</button>
+              <button class="pill active" data-diff="medium">Medium</button>
+              <button class="pill" data-diff="hard">Hard</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="select-body">
+          <!-- P1 Preview -->
+          <div class="preview-card p1-card">
+            <div class="player-badge p1-badge">P1</div>
+            <div id="p1-preview-art" class="preview-art"></div>
+            <h3 id="p1-preview-name">Chhota Bheem</h3>
+            <p id="p1-preview-world" class="world-tag">Dholakpur Palace</p>
+            <p id="p1-preview-special" class="special-tag">Special: Ladoo Power Smash</p>
+          </div>
+
+          <!-- Roster Grid -->
+          <div class="roster-center">
+            <div class="pick-prompt" id="pick-prompt">Select Fighter for <span>Player 1</span></div>
+            <div id="roster-grid" class="roster-grid"></div>
+            <div class="stage-picker">
+              <label for="stage-select">Arena Stage:</label>
+              <select id="stage-select"></select>
+            </div>
+            <button id="btn-fight" class="fight-btn">FIGHT NOW!</button>
+          </div>
+
+          <!-- P2 Preview -->
+          <div class="preview-card p2-card">
+            <div class="player-badge p2-badge" id="p2-badge-label">CPU</div>
+            <div id="p2-preview-art" class="preview-art"></div>
+            <h3 id="p2-preview-name">Kalia</h3>
+            <p id="p2-preview-world" class="world-tag">Dholakpur Akhada</p>
+            <p id="p2-preview-special" class="special-tag">Special: Gada Earthquake</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post-Match Overlay -->
+      <div id="victory-overlay" class="hidden">
+        <div class="victory-box">
+          <div class="victory-crown">🏆</div>
+          <h2 id="victory-title">CHHOTA BHEEM WINS!</h2>
+          <p id="victory-quote">"Dholakpur ki shaan!"</p>
+          <div class="victory-actions">
+            <button id="btn-rematch" class="fight-btn">REMATCH</button>
+            <button id="btn-char-select" class="secondary-btn">CHARACTER SELECT</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Modal -->
+      <div id="controls-modal" class="hidden">
+        <div class="modal-card">
+          <h3>🎮 Fighter Controls</h3>
+          <div class="controls-columns">
+            <div class="ctrl-col">
+              <h4 class="p1-txt">Player 1</h4>
+              <ul>
+                <li><span>Move Left / Right</span><kbd>A</kbd> / <kbd>D</kbd></li>
+                <li><span>Jump</span><kbd>W</kbd></li>
+                <li><span>Crouch / Block</span><kbd>S</kbd> (or hold Back)</li>
+                <li><span>Light Punch</span><kbd>F</kbd></li>
+                <li><span>Heavy Kick</span><kbd>G</kbd></li>
+                <li><span>Special Move (50% Super)</span><kbd>H</kbd></li>
+                <li><span>Dash</span><kbd>R</kbd></li>
+              </ul>
+            </div>
+            <div class="ctrl-col">
+              <h4 class="p2-txt">Player 2 (2P Mode)</h4>
+              <ul>
+                <li><span>Move Left / Right</span><kbd>←</kbd> / <kbd>→</kbd></li>
+                <li><span>Jump</span><kbd>↑</kbd></li>
+                <li><span>Crouch / Block</span><kbd>↓</kbd> (or hold Back)</li>
+                <li><span>Light Punch</span><kbd>J</kbd></li>
+                <li><span>Heavy Kick</span><kbd>K</kbd></li>
+                <li><span>Special Move (50% Super)</span><kbd>L</kbd></li>
+                <li><span>Dash</span><kbd>U</kbd></li>
+              </ul>
+            </div>
+          </div>
+          <button id="btn-close-controls" class="fight-btn">GOT IT!</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Quick Controls Bar -->
+    <footer id="controls-strip">
+      <span><strong>P1:</strong> <kbd>A</kbd><kbd>D</kbd> Move · <kbd>W</kbd> Jump · <kbd>S</kbd> Block · <kbd>F</kbd> Punch · <kbd>G</kbd> Kick · <kbd>H</kbd> Special · <kbd>R</kbd> Dash</span>
+      <span><strong>P2:</strong> <kbd>←</kbd><kbd>→</kbd> Move · <kbd>↑</kbd> Jump · <kbd>↓</kbd> Block · <kbd>J</kbd> Punch · <kbd>K</kbd> Kick · <kbd>L</kbd> Special · <kbd>U</kbd> Dash</span>
+    </footer>
+  </div>
+
+  <script type="module" src="src/game.js"></script>
+</body>
+</html>
