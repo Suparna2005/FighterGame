@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cartoon Clash: World Arenas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=Russo+One&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -109,20 +112,21 @@
 
       <!-- Landing Page -->
       <div id="landing-screen">
-        <div class="landing-badge">🔥 WORLD ARENA EDITION</div>
-        <h2 class="landing-title">CARTOON CLASH</h2>
-        <p class="landing-sub">Bheem, Kalia, Motu, Oggy, Tom &amp; Shinchan battle in their real iconic worlds with custom theme music!</p>
+        <div class="landing-bg-glow"></div>
+        <div class="landing-badge">WORLD ARENA CHAMPIONSHIP</div>
+        <h2 class="landing-title">CARTOON <span>CLASH</span></h2>
+        <p class="landing-sub">Step into iconic cartoon worlds. Master combos, unleash Shakti Supers, and claim the Championship Belt!</p>
         <div class="landing-cast">
-          <img src="assets/chars/bheem.jpg" alt="Chhota Bheem" />
-          <img src="assets/chars/kalia.jpg" alt="Kalia" />
-          <img src="assets/chars/motu.jpg" alt="Motu" />
-          <img src="assets/chars/oggy.jpg" alt="Oggy" />
-          <img src="assets/chars/tom.jpg" alt="Tom" />
-          <img src="assets/chars/shinchan.jpg" alt="Shinchan" />
+          <div class="cast-card"><img src="assets/chars/bheem.jpg" alt="Chhota Bheem" /><span>BHEEM</span></div>
+          <div class="cast-card"><img src="assets/chars/kalia.jpg" alt="Kalia" /><span>KALIA</span></div>
+          <div class="cast-card"><img src="assets/chars/motu.jpg" alt="Motu" /><span>MOTU</span></div>
+          <div class="cast-card"><img src="assets/chars/oggy.jpg" alt="Oggy" /><span>OGGY</span></div>
+          <div class="cast-card"><img src="assets/chars/tom.jpg" alt="Tom" /><span>TOM</span></div>
+          <div class="cast-card"><img src="assets/chars/shinchan.jpg" alt="Shinchan" /><span>SHINCHAN</span></div>
         </div>
         <div class="landing-actions">
-          <button id="btn-enter-game" class="fight-btn landing-cta">▶ ENTER ARENA</button>
-          <button id="btn-landing-controls" class="secondary-btn">🎮 HOW TO PLAY</button>
+          <button id="btn-enter-game" class="fight-btn landing-cta">▶ PLAY NOW</button>
+          <button id="btn-landing-controls" class="secondary-btn">🎮 CONTROLS</button>
         </div>
       </div>
 
@@ -152,6 +156,7 @@
             <div id="p1-preview-art" class="preview-art"></div>
             <h3 id="p1-preview-name">Chhota Bheem</h3>
             <p id="p1-preview-world" class="world-tag">Dholakpur Palace</p>
+            <div class="stat-bars" id="p1-stats"></div>
             <p id="p1-preview-special" class="special-tag">Special: Ladoo Power Smash</p>
           </div>
 
@@ -171,6 +176,7 @@
             <div id="p2-preview-art" class="preview-art"></div>
             <h3 id="p2-preview-name">Kalia</h3>
             <p id="p2-preview-world" class="world-tag">Dholakpur Akhada</p>
+            <div class="stat-bars" id="p2-stats"></div>
             <p id="p2-preview-special" class="special-tag">Special: Gada Earthquake</p>
           </div>
         </div>
@@ -240,8 +246,8 @@
       </div>
     </main>
 
-    <!-- Bottom Quick Controls Bar -->
-    <footer id="controls-strip">
+    <!-- Bottom Quick Controls Bar (Hidden on Landing & Select) -->
+    <footer id="controls-strip" class="hidden">
       <span><strong>1P / P1:</strong> <kbd>WASD</kbd> Move · <kbd>F/J</kbd> Punch · <kbd>G/K</kbd> Kick · <kbd>S+G</kbd> Sweep · <kbd>E/I</kbd> Grab · <kbd>H/Space</kbd> Super · <kbd>R</kbd> Dash</span>
       <span><strong>P2:</strong> <kbd>Arrows</kbd> Move · <kbd>J</kbd> Punch · <kbd>K</kbd> Kick · <kbd>I</kbd> Grab · <kbd>L</kbd> Super · <kbd>Esc</kbd> Pause</span>
     </footer>

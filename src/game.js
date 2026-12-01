@@ -23,6 +23,7 @@ const victoryQuote = document.getElementById('victory-quote');
 const victoryHeadline = document.getElementById('victory-headline');
 const pauseOverlay = document.getElementById('pause-overlay');
 const controlsModal = document.getElementById('controls-modal');
+const controlsStrip = document.getElementById('controls-strip');
 
 const btnTouch = document.getElementById('btn-touch');
 const btnPause = document.getElementById('btn-pause');
@@ -247,6 +248,19 @@ function renderMiniPreview(containerId, char) {
   container.appendChild(mini);
 }
 
+function renderStatBars(containerId, stats) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const spd = Math.min(100, Math.round((stats.speed / 7.2) * 100));
+  const pwr = Math.min(100, Math.round((stats.power / 1.3) * 100));
+  const wgt = Math.min(100, Math.round((stats.weight / 1.3) * 100));
+  el.innerHTML = `
+    <div class="stat-row"><span>SPD</span><div class="stat-track"><div class="stat-fill" style="width:${spd}%"></div></div></div>
+    <div class="stat-row"><span>PWR</span><div class="stat-track"><div class="stat-fill" style="width:${pwr}%"></div></div></div>
+    <div class="stat-row"><span>DEF</span><div class="stat-track"><div class="stat-fill" style="width:${wgt}%"></div></div></div>
+  `;
+}
+
 function refreshSelectUI() {
   const tiles = rosterGrid.querySelectorAll('.char-tile');
   tiles.forEach((t, i) => {
@@ -260,11 +274,13 @@ function refreshSelectUI() {
   document.getElementById('p1-preview-name').textContent = c1.name;
   document.getElementById('p1-preview-world').textContent = c1.world;
   document.getElementById('p1-preview-special').textContent = `Special: ${c1.specialName}`;
+  renderStatBars('p1-stats', c1.stats);
   renderMiniPreview('p1-preview-art', c1);
 
   document.getElementById('p2-preview-name').textContent = c2.name;
   document.getElementById('p2-preview-world').textContent = c2.world;
   document.getElementById('p2-preview-special').textContent = `Special: ${c2.specialName}`;
+  renderStatBars('p2-stats', c2.stats);
   renderMiniPreview('p2-preview-art', c2);
 
   p1Card.classList.toggle('picking', activePickSlot === 1);
@@ -376,6 +392,7 @@ function returnToSelect() {
   bannerOverlay.classList.add('hidden');
   btnMenu.classList.add('hidden');
   btnPause.classList.add('hidden');
+  controlsStrip.classList.add('hidden');
 }
 
 function showBanner(text, sub = '', durationMs = 1200) {
@@ -426,6 +443,7 @@ function startMatch() {
   newsTicker.classList.remove('hidden');
   btnMenu.classList.remove('hidden');
   btnPause.classList.remove('hidden');
+  controlsStrip.classList.remove('hidden');
   touchControls.classList.toggle('hidden', !touchEnabled);
 
   setTicker(`LIVE FROM ${stage.name.toUpperCase()}: ${c1.name} vs ${c2.name} — Place your ladoos!`);
