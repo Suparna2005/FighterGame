@@ -1,8 +1,9 @@
-// Procedural Web Audio API Sound Effects & Multi-Track Cartoon Theme Sequencer
+// Procedural Web Audio API Sound Effects & Polyphonic Arcade Music Sequencer
 
 class SoundFX {
   constructor() {
     this.ctx = null;
+    this.musicBus = null;
     this.enabled = true;
     this.musicEnabled = true;
     this.currentTrack = null;
@@ -15,6 +16,15 @@ class SoundFX {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) {
         this.ctx = new AudioCtx();
+        // Warm lowpass + master gain bus for smooth, non-harsh music
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 3200;
+        const master = this.ctx.createGain();
+        master.gain.value = 0.72;
+        filter.connect(master);
+        master.connect(this.ctx.destination);
+        this.musicBus = filter;
       }
     }
     if (this.ctx && this.ctx.state === 'suspended') {
@@ -58,41 +68,70 @@ class SoundFX {
     osc.stop(now + duration + 0.01);
   }
 
-  playMusicNote(freq, duration, type = 'triangle', gain = 0.075) {
+  playMusicVoice(freq, duration, type = 'triangle', gain = 0.08, detune = 0) {
     if (!this.musicEnabled || !freq) return;
     const ctx = this.ensureCtx();
-    if (!ctx) return;
+    if (!ctx || !this.musicBus) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
+    if (detune) osc.detune.setValueAtTime(detune, now);
 
-    g.gain.setValueAtTime(gain, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.92);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(gain, now + 0.014);
+    g.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.95);
 
     osc.connect(g);
-    g.connect(ctx.destination);
+    g.connect(this.musicBus);
     osc.start(now);
     osc.stop(now + duration);
   }
 
-  playDrum(isKick) {
+  playChord(freqs, duration) {
+    if (!this.musicEnabled || !freqs) return;
+    freqs.forEach((f) => this.playMusicVoice(f, duration, 'sine', 0.038));
+  }
+
+  playPerc(hitType) {
     if (!this.musicEnabled) return;
     const ctx = this.ensureCtx();
-    if (!ctx) return;
+    if (!ctx || !this.musicBus) return;
     const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(isKick ? 140 : 260, now);
-    osc.frequency.exponentialRampToValueAtTime(isKick ? 42 : 95, now + 0.09);
-    g.gain.setValueAtTime(isKick ? 0.12 : 0.06, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-    osc.connect(g);
-    g.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.1);
+
+    if (hitType === 1) {
+      // Punchy kick
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(130, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+      g.gain.setValueAtTime(0.18, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.connect(g);
+      g.connect(this.musicBus);
+      osc.start(now);
+      osc.stop(now + 0.13);
+    } else if (hitType === 2 || hitType === 3) {
+      // Crisp snare (2) or closed hi-hat (3)
+      const dur = hitType === 2 ? 0.09 : 0.035;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = hitType === 2 ? 1200 : 4500;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(hitType === 2 ? 0.08 : 0.04, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(hp);
+      hp.connect(g);
+      g.connect(this.musicBus);
+      src.start(now);
+    }
   }
 
   playMusic(trackId) {
@@ -112,17 +151,22 @@ class SoundFX {
       const i = this.stepIdx % track.lead.length;
       const leadFreq = track.lead[i];
       const bassFreq = track.bass[i % track.bass.length];
+      const drumHit = track.drums[i % track.drums.length];
 
       if (leadFreq) {
-        this.playMusicNote(leadFreq, stepMs / 1000, track.leadType || 'square', 0.085);
+        // Dual detuned voice for rich synth-arcade lead
+        this.playMusicVoice(leadFreq, (stepMs / 1000) * 1.15, track.leadType || 'triangle', 0.068, -6);
+        this.playMusicVoice(leadFreq, (stepMs / 1000) * 1.15, 'sine', 0.045, 6);
       }
       if (bassFreq) {
-        this.playMusicNote(bassFreq, stepMs / 1000, 'triangle', 0.095);
+        this.playMusicVoice(bassFreq, (stepMs / 1000) * 0.95, 'triangle', 0.095, 0);
       }
-      if (track.drums[i % track.drums.length] === 1) {
-        this.playDrum(true);
-      } else if (track.drums[i % track.drums.length] === 2) {
-        this.playDrum(false);
+      if (track.chords && i % 8 === 0) {
+        const chord = track.chords[Math.floor(i / 8) % track.chords.length];
+        this.playChord(chord, (stepMs / 1000) * 7.2);
+      }
+      if (drumHit) {
+        this.playPerc(drumHit);
       }
       this.stepIdx++;
     }, stepMs);
@@ -216,66 +260,108 @@ class SoundFX {
   }
 }
 
-// Cartoon-inspired looping arcade themes (frequencies in Hz, 0 = rest)
+// Warm polyphonic tracks (Am - F - C - G synthwave/arcade grooves + stage themes)
 const TRACKS = {
+  // Smooth, heroic synthwave arcade landing theme (Am - F - C - G)
   menu: {
-    bpm: 136,
-    leadType: 'sawtooth',
-    lead: [
-      523, 0, 659, 784, 880, 0, 784, 659,
-      587, 0, 698, 880, 784, 659, 587, 0,
-      523, 659, 784, 1046, 880, 784, 659, 523,
-      587, 659, 784, 659, 523, 0, 392, 0
+    bpm: 124,
+    leadType: 'triangle',
+    chords: [
+      [220, 261.6, 329.6], // Am
+      [174.6, 220, 261.6], // F
+      [261.6, 329.6, 392], // C
+      [196, 246.9, 293.7]  // G
     ],
-    bass: [131, 196, 131, 196, 147, 220, 196, 147],
-    drums: [1, 0, 2, 0, 1, 1, 2, 0]
+    lead: [
+      440, 0, 523.3, 659.3, 0, 587.3, 523.3, 440,
+      349.2, 0, 440, 523.3, 0, 493.9, 440, 349.2,
+      523.3, 0, 659.3, 784, 0, 659.3, 587.3, 523.3,
+      392, 493.9, 587.3, 0, 659.3, 587.3, 493.9, 0
+    ],
+    bass: [
+      110, 0, 110, 164.8, 110, 0, 110, 164.8,
+      87.3, 0, 87.3, 130.8, 87.3, 0, 87.3, 130.8,
+      130.8, 0, 130.8, 196, 130.8, 0, 130.8, 196,
+      98, 0, 98, 146.8, 98, 123.5, 146.8, 0
+    ],
+    drums: [1, 3, 2, 3, 1, 3, 2, 3]
   },
+
   // Chhota Bheem / Dholakpur heroic dholak-style theme
   dholakpur_palace: {
-    bpm: 148,
-    leadType: 'square',
-    lead: [523, 587, 659, 659, 784, 659, 587, 523, 587, 659, 587, 523, 440, 523, 587, 0],
-    bass: [131, 196, 131, 196, 147, 220, 131, 196],
-    drums: [1, 2, 1, 0, 1, 2, 1, 2]
-  },
-  dholakpur_akhada: {
-    bpm: 152,
-    leadType: 'sawtooth',
-    lead: [440, 523, 587, 659, 587, 523, 440, 392, 440, 523, 659, 784, 659, 587, 523, 0],
-    bass: [110, 165, 110, 165, 131, 196, 110, 165],
-    drums: [1, 2, 1, 2, 1, 1, 2, 0]
-  },
-  // Oggy bouncy slapstick cartoon title groove
-  oggy_house: {
-    bpm: 162,
+    bpm: 146,
     leadType: 'triangle',
-    lead: [523, 0, 659, 622, 659, 0, 784, 0, 698, 659, 587, 523, 494, 587, 523, 0],
-    bass: [131, 262, 165, 262, 147, 294, 196, 247],
-    drums: [1, 2, 1, 2, 1, 2, 1, 2]
+    chords: [
+      [261.6, 329.6, 392],
+      [293.7, 349.2, 440]
+    ],
+    lead: [523.3, 587.3, 659.3, 0, 784, 659.3, 587.3, 523.3, 587.3, 659.3, 587.3, 523.3, 440, 523.3, 587.3, 0],
+    bass: [130.8, 196, 130.8, 196, 146.8, 220, 130.8, 196],
+    drums: [1, 3, 2, 1, 1, 3, 2, 3]
   },
-  // Furfuri Nagar upbeat comedy street beat
+
+  dholakpur_akhada: {
+    bpm: 150,
+    leadType: 'triangle',
+    chords: [
+      [220, 261.6, 329.6],
+      [196, 246.9, 293.7]
+    ],
+    lead: [440, 523.3, 587.3, 659.3, 587.3, 523.3, 440, 392, 440, 523.3, 659.3, 784, 659.3, 587.3, 523.3, 0],
+    bass: [110, 164.8, 110, 164.8, 130.8, 196, 110, 164.8],
+    drums: [1, 2, 1, 2, 1, 3, 2, 3]
+  },
+
+  // Oggy bouncy slapstick cartoon groove
+  oggy_house: {
+    bpm: 158,
+    leadType: 'triangle',
+    chords: [
+      [261.6, 329.6, 392],
+      [196, 246.9, 293.7]
+    ],
+    lead: [523.3, 0, 659.3, 622.3, 659.3, 0, 784, 0, 698.5, 659.3, 587.3, 523.3, 493.9, 587.3, 523.3, 0],
+    bass: [130.8, 261.6, 164.8, 261.6, 146.8, 293.7, 196, 246.9],
+    drums: [1, 3, 2, 3, 1, 3, 2, 3]
+  },
+
+  // Furfuri Nagar upbeat comedy groove
   furfuri_nagar: {
-    bpm: 144,
-    leadType: 'square',
-    lead: [494, 523, 587, 0, 659, 587, 523, 494, 440, 494, 523, 587, 523, 494, 440, 0],
-    bass: [147, 220, 147, 220, 131, 196, 110, 165],
-    drums: [1, 0, 2, 1, 1, 0, 2, 2]
+    bpm: 142,
+    leadType: 'triangle',
+    chords: [
+      [293.7, 349.2, 440],
+      [220, 261.6, 329.6]
+    ],
+    lead: [493.9, 523.3, 587.3, 0, 659.3, 587.3, 523.3, 493.9, 440, 493.9, 523.3, 587.3, 523.3, 493.9, 440, 0],
+    bass: [146.8, 220, 146.8, 220, 130.8, 196, 110, 164.8],
+    drums: [1, 3, 2, 1, 1, 3, 2, 2]
   },
+
   // Tom & Jerry fast classic chase ragtime
   living_room: {
-    bpm: 168,
+    bpm: 164,
     leadType: 'triangle',
-    lead: [587, 659, 698, 784, 698, 659, 587, 523, 587, 659, 784, 880, 784, 698, 659, 0],
-    bass: [147, 294, 196, 294, 131, 262, 196, 247],
-    drums: [1, 2, 1, 2, 1, 2, 1, 2]
+    chords: [
+      [293.7, 349.2, 440],
+      [261.6, 329.6, 392]
+    ],
+    lead: [587.3, 659.3, 698.5, 784, 698.5, 659.3, 587.3, 523.3, 587.3, 659.3, 784, 880, 784, 698.5, 659.3, 0],
+    bass: [146.8, 293.7, 196, 293.7, 130.8, 261.6, 196, 246.9],
+    drums: [1, 3, 2, 3, 1, 3, 2, 3]
   },
+
   // Shinchan Kasukabe superhero synth
   kasukabe: {
-    bpm: 156,
-    leadType: 'square',
-    lead: [659, 659, 784, 0, 880, 784, 659, 587, 523, 587, 659, 784, 659, 587, 523, 0],
-    bass: [165, 165, 196, 196, 131, 131, 147, 196],
-    drums: [1, 0, 2, 0, 1, 1, 2, 0]
+    bpm: 152,
+    leadType: 'triangle',
+    chords: [
+      [329.6, 392, 493.9],
+      [261.6, 329.6, 392]
+    ],
+    lead: [659.3, 659.3, 784, 0, 880, 784, 659.3, 587.3, 523.3, 587.3, 659.3, 784, 659.3, 587.3, 523.3, 0],
+    bass: [164.8, 164.8, 196, 196, 130.8, 130.8, 146.8, 196],
+    drums: [1, 3, 2, 3, 1, 1, 2, 3]
   }
 };
 
