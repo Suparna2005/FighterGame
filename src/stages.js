@@ -143,7 +143,7 @@ export const STAGES = {
     name: 'London Street',
     subtitle: "Mr. Bean's Flat & Lime-Green Mini Cooper",
     groundY: 515,
-    img: loadStageImage('assets/stages/london_street.svg'),
+    img: loadStageImage('assets/stages/london_street.jpg'),
     render(ctx, w, h) {
       if (this.img.complete && this.img.naturalWidth > 0) {
         drawCoverImage(ctx, this.img, w, h);
@@ -159,7 +159,7 @@ export const STAGES = {
     name: 'Tokyo Park',
     subtitle: "Doraemon & Nobita's Concrete Pipes Lot",
     groundY: 515,
-    img: loadStageImage('assets/stages/tokyo_park.svg'),
+    img: loadStageImage('assets/stages/tokyo_park.jpg'),
     render(ctx, w, h) {
       if (this.img.complete && this.img.naturalWidth > 0) {
         drawCoverImage(ctx, this.img, w, h);
