@@ -196,7 +196,6 @@ function initSelectUI() {
         <img src="${char.spriteSrc}" alt="${char.name}" style="width:100%;height:100%;object-fit:cover;" />
       </div>
       <div class="tile-name">${char.name}</div>
-      <div class="tile-world">${char.world}</div>
     `;
     tile.addEventListener('click', () => {
       if (activePickSlot === 1) {
