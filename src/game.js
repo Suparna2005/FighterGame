@@ -192,8 +192,8 @@ function initSelectUI() {
     const tile = document.createElement('div');
     tile.className = 'char-tile';
     tile.innerHTML = `
-      <div class="tile-avatar" style="background:${char.avatarBg}; overflow:hidden;">
-        <img src="${char.spriteSrc}" alt="${char.name}" style="width:100%;height:100%;object-fit:cover;" />
+      <div class="tile-avatar" style="background:radial-gradient(circle, ${char.avatarBg}55, #0f172a); overflow:hidden;">
+        <img data-char="${char.id}" src="${char.spriteSrc}" alt="${char.name}" style="width:100%;height:100%;object-fit:contain;padding:3px;" />
       </div>
       <div class="tile-name">${char.name}</div>
     `;
@@ -235,11 +235,18 @@ function initSelectUI() {
   });
 
   const waitSprites = setInterval(() => {
+    CHARACTERS.forEach((c) => {
+      if (c.sprite.ready && c.sprite.dataUrl) {
+        document.querySelectorAll(`img[data-char="${c.id}"]`).forEach((img) => {
+          if (img.src !== c.sprite.dataUrl) img.src = c.sprite.dataUrl;
+        });
+      }
+    });
     if (CHARACTERS.every((c) => c.sprite.ready)) {
       clearInterval(waitSprites);
     }
     if (phase === 'select') refreshSelectUI();
-  }, 250);
+  }, 180);
 
   refreshSelectUI();
 }

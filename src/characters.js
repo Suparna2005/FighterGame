@@ -111,6 +111,7 @@ function loadChromaSprite(src) {
       cropped.height = ch;
       cropped.getContext('2d').drawImage(work, minX, minY, cw, ch, 0, 0, cw, ch);
       sprite.canvas = cropped;
+      sprite.dataUrl = cropped.toDataURL('image/png');
       sprite.width = cw;
       sprite.height = ch;
       sprite.ready = true;
