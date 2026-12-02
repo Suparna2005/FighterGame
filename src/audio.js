@@ -258,6 +258,11 @@ class SoundFX {
       });
     });
   }
+
+  powerup() {
+    this.playTone({ freq: 523, endFreq: 784, duration: 0.1, type: 'triangle', gain: 0.16 });
+    this.playTone({ freq: 784, endFreq: 1046, duration: 0.14, type: 'triangle', gain: 0.16, delay: 0.08 });
+  }
 }
 
 // Warm polyphonic tracks (Am - F - C - G synthwave/arcade grooves + stage themes)

@@ -28,6 +28,7 @@ export class Fighter {
     this.comboCount = 0;
     this.comboTimer = 0;
     this.chainQueued = false;
+    this.boostTimer = 0;
 
     this.isAI = isAI;
     this.difficulty = difficulty;
@@ -48,6 +49,7 @@ export class Fighter {
     this.comboCount = 0;
     this.comboTimer = 0;
     this.chainQueued = false;
+    this.boostTimer = 0;
   }
 
   isGrounded() {
@@ -60,6 +62,7 @@ export class Fighter {
 
   getAttackBox() {
     if (!['light', 'heavy', 'sweep', 'grab', 'special'].includes(this.state)) return null;
+    const boost = this.boostTimer > 0 ? 1.5 : 1.0;
 
     if (this.state === 'light' && this.stateTimer >= 3 && this.stateTimer <= 10) {
       return {
@@ -67,7 +70,7 @@ export class Fighter {
         y: this.y - 95,
         w: 70,
         h: 48,
-        damage: Math.round(7 * this.char.stats.power),
+        damage: Math.round(7 * this.char.stats.power * boost),
         knockback: 5,
         word: 'POW!',
         unblockable: false
@@ -79,7 +82,7 @@ export class Fighter {
         y: this.y - 95,
         w: 85,
         h: 58,
-        damage: Math.round(14 * this.char.stats.power),
+        damage: Math.round(14 * this.char.stats.power * boost),
         knockback: 12,
         word: 'DHISHUM!',
         unblockable: false
@@ -91,7 +94,7 @@ export class Fighter {
         y: this.y - 45,
         w: 95,
         h: 40,
-        damage: Math.round(11 * this.char.stats.power),
+        damage: Math.round(11 * this.char.stats.power * boost),
         knockback: 14,
         word: 'SWEEP!',
         unblockable: false
@@ -103,7 +106,7 @@ export class Fighter {
         y: this.y - 100,
         w: 70,
         h: 75,
-        damage: Math.round(13 * this.char.stats.power),
+        damage: Math.round(13 * this.char.stats.power * boost),
         knockback: 16,
         word: 'THROW!',
         unblockable: true
@@ -115,7 +118,7 @@ export class Fighter {
         y: this.y - 120,
         w: 130,
         h: 100,
-        damage: Math.round(28 * this.char.stats.power),
+        damage: Math.round(28 * this.char.stats.power * boost),
         knockback: 19,
         word: 'SUPER!!',
         unblockable: false
@@ -211,6 +214,7 @@ export class Fighter {
 
   update(input, opponent, onEffect) {
     if (this.invulnTimer > 0) this.invulnTimer--;
+    if (this.boostTimer > 0) this.boostTimer--;
     if (this.comboTimer > 0) {
       this.comboTimer--;
       if (this.comboTimer === 0) this.comboCount = 0;
@@ -352,6 +356,16 @@ export class Fighter {
 
     if (this.invulnTimer > 0 && Math.floor(t * 30) % 2 === 0) {
       ctx.globalAlpha = 0.55;
+    }
+
+    if (this.boostTimer > 0) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(249, 115, 22, 0.75)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(0, -80, 48 + Math.sin(t * 16) * 4, 88, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
 
     ctx.scale(this.facing, 1);

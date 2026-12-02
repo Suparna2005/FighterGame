@@ -37,8 +37,11 @@ const btnLandingControls = document.getElementById('btn-landing-controls');
 const btnLandingMusic = document.getElementById('btn-landing-music');
 const btnMenu = document.getElementById('btn-menu');
 const btnHome = document.getElementById('btn-home');
+const btnRandom = document.getElementById('btn-random');
 const btnFight = document.getElementById('btn-fight');
+const btnNextLadder = document.getElementById('btn-next-ladder');
 const btnRematch = document.getElementById('btn-rematch');
+const ladderBadge = document.getElementById('ladder-badge');
 const btnCharSelect = document.getElementById('btn-char-select');
 const btnResume = document.getElementById('btn-resume');
 const btnPauseRestart = document.getElementById('btn-pause-restart');
@@ -89,6 +92,10 @@ let touchEnabled = false;
 let f1 = null;
 let f2 = null;
 const effects = [];
+const pickups = [];
+let nextPickupAt = 0;
+let ladderOpponents = [];
+let ladderStageIdx = 0;
 
 // Live Cartoon Breaking News Headlines
 const AMBIENT_HEADLINES = [
@@ -150,7 +157,7 @@ document.querySelectorAll('.t-btn').forEach((btn) => {
 });
 
 function getP1Input() {
-  const is1P = gameMode === '1p';
+  const is1P = gameMode !== '2p';
   return {
     left: keysDown.has('KeyA') || (is1P && keysDown.has('ArrowLeft')) || touchDown.has('left'),
     right: keysDown.has('KeyD') || (is1P && keysDown.has('ArrowRight')) || touchDown.has('right'),
@@ -289,7 +296,7 @@ function refreshSelectUI() {
   p1Card.classList.toggle('picking', activePickSlot === 1);
   p2Card.classList.toggle('picking', activePickSlot === 2);
 
-  p2BadgeLabel.textContent = gameMode === '1p' ? 'CPU' : 'P2';
+  p2BadgeLabel.textContent = gameMode === '2p' ? 'P2' : 'CPU';
   difficultyGroup.style.display = gameMode === '1p' ? 'flex' : 'none';
 }
 
@@ -419,8 +426,27 @@ btnCloseControls.addEventListener('click', () => controlsModal.classList.add('hi
 btnMenu.addEventListener('click', returnToSelect);
 btnHome.addEventListener('click', returnToLanding);
 btnCharSelect.addEventListener('click', returnToSelect);
-btnFight.addEventListener('click', startMatch);
-btnRematch.addEventListener('click', startMatch);
+
+btnRandom.addEventListener('click', () => {
+  p1CharIdx = Math.floor(Math.random() * CHARACTERS.length);
+  do {
+    p2CharIdx = Math.floor(Math.random() * CHARACTERS.length);
+  } while (p2CharIdx === p1CharIdx);
+  selectedStageId = CHARACTERS[p2CharIdx].homeStage;
+  stageSelect.value = selectedStageId;
+  refreshSelectUI();
+});
+
+btnNextLadder.addEventListener('click', () => {
+  ladderStageIdx++;
+  p2CharIdx = ladderOpponents[ladderStageIdx];
+  selectedStageId = CHARACTERS[p2CharIdx].homeStage;
+  stageSelect.value = selectedStageId;
+  startMatch(true);
+});
+
+btnFight.addEventListener('click', () => startMatch(false));
+btnRematch.addEventListener('click', () => startMatch(gameMode === 'arcade'));
 
 function togglePause() {
   if (phase === 'fighting') {
@@ -481,10 +507,21 @@ function showBanner(text, sub = '', durationMs = 1200) {
   }
 }
 
-function startMatch() {
+function startMatch(keepLadder = false) {
+  if (gameMode === 'arcade' && !keepLadder) {
+    const pool = CHARACTERS.map((_, i) => i).filter((i) => i !== p1CharIdx);
+    pool.sort(() => Math.random() - 0.5);
+    ladderOpponents = pool.slice(0, 3);
+    ladderStageIdx = 0;
+    p2CharIdx = ladderOpponents[0];
+    selectedStageId = CHARACTERS[p2CharIdx].homeStage;
+    stageSelect.value = selectedStageId;
+  }
+
   const stage = STAGES[selectedStageId] || STAGES.dholakpur_palace;
   const c1 = CHARACTERS[p1CharIdx];
   const c2 = CHARACTERS[p2CharIdx];
+  const ladderDiff = ladderStageIdx === 0 ? 'easy' : ladderStageIdx === 1 ? 'medium' : 'hard';
 
   f1 = new Fighter({
     id: 'p1',
@@ -501,14 +538,21 @@ function startMatch() {
     x: 820,
     groundY: stage.groundY,
     facing: -1,
-    isAI: gameMode === '1p',
-    difficulty: cpuDifficulty
+    isAI: gameMode !== '2p',
+    difficulty: gameMode === 'arcade' ? ladderDiff : cpuDifficulty
   });
 
   roundNum = 1;
   p1NameEl.textContent = c1.name.toUpperCase();
-  p2NameEl.textContent = (gameMode === '1p' ? `${c2.name} (CPU)` : c2.name).toUpperCase();
+  p2NameEl.textContent = (gameMode !== '2p' ? `${c2.name} (CPU)` : c2.name).toUpperCase();
   stageTag.textContent = stage.name.toUpperCase();
+  if (gameMode === 'arcade') {
+    ladderBadge.textContent = `ARCADE ${ladderStageIdx + 1}/3`;
+    ladderBadge.classList.remove('hidden');
+  } else {
+    ladderBadge.classList.add('hidden');
+  }
+  btnNextLadder.classList.add('hidden');
 
   selectScreen.classList.add('hidden');
   victoryOverlay.classList.add('hidden');
@@ -530,7 +574,9 @@ function startRound() {
   f2.resetForRound(820, -1);
   roundTimer = 60;
   lastSecTick = performance.now();
+  nextPickupAt = performance.now() + 9000;
   effects.length = 0;
+  pickups.length = 0;
   phase = 'intro';
   sfx.roundStart();
 
@@ -635,9 +681,20 @@ function endRound(winner) {
       const loser = champ === f1 ? f2 : f1;
       phase = 'matchOver';
       sfx.victory();
-      victoryTitle.textContent = `${champ.char.name.toUpperCase()} WINS!`;
+      if (gameMode === 'arcade' && champ === f1 && ladderStageIdx < 2) {
+        victoryTitle.textContent = `${champ.char.name.toUpperCase()} ADVANCES!`;
+        victoryHeadline.textContent = `Stage ${ladderStageIdx + 1}/3 cleared! ${loser.char.name} knocked out — get ready for the next challenger!`;
+        btnNextLadder.classList.remove('hidden');
+      } else if (gameMode === 'arcade' && champ === f1 && ladderStageIdx === 2) {
+        victoryTitle.textContent = `GRAND CHAMPION: ${champ.char.name.toUpperCase()}!`;
+        victoryHeadline.textContent = `${champ.char.name} conquered the entire 3-stage Arcade Ladder and claimed the Golden Ladoo Trophy!`;
+        btnNextLadder.classList.add('hidden');
+      } else {
+        victoryTitle.textContent = `${champ.char.name.toUpperCase()} WINS!`;
+        victoryHeadline.textContent = `${champ.char.name} claims the ${STAGES[selectedStageId].name} Championship Belt! ${loser.char.name} demands a recount & free snacks.`;
+        btnNextLadder.classList.add('hidden');
+      }
       victoryQuote.textContent = champ.char.quote;
-      victoryHeadline.textContent = `${champ.char.name} claims the ${STAGES[selectedStageId].name} Championship Belt! ${loser.char.name} demands a recount & free snacks.`;
       victoryOverlay.classList.remove('hidden');
     } else {
       roundNum++;
@@ -705,6 +762,37 @@ function loop(now) {
           setTicker(msg);
         }
 
+        // Spawn mid-match Arena Power-Up every ~11 seconds
+        if (now >= nextPickupAt && pickups.length < 2) {
+          nextPickupAt = now + 11000;
+          const types = [
+            { kind: 'heal', label: 'LADOO +20HP', color: '#facc15' },
+            { kind: 'super', label: 'SHAKTI +35%', color: '#38bdf8' },
+            { kind: 'boost', label: '1.5x POWER!', color: '#f97316' }
+          ];
+          const pick = types[Math.floor(Math.random() * types.length)];
+          pickups.push({
+            ...pick,
+            x: 240 + Math.random() * 620,
+            y: stage.groundY - 26
+          });
+          setTicker(`ARENA DROP: A ${pick.label} power-up appeared in the ring!`);
+        }
+
+        // Check pickup collection
+        for (let i = pickups.length - 1; i >= 0; i--) {
+          const p = pickups[i];
+          const collector = [f1, f2].find((f) => Math.abs(f.x - p.x) < 42 && Math.abs(f.y - stage.groundY) < 60);
+          if (collector) {
+            if (p.kind === 'heal') collector.health = Math.min(collector.maxHealth, collector.health + 20);
+            else if (p.kind === 'super') collector.superMeter = Math.min(100, collector.superMeter + 35);
+            else if (p.kind === 'boost') collector.boostTimer = 360;
+            sfx.powerup();
+            spawnEffect(p.label, collector.x, collector.y - 135, p.color, false);
+            pickups.splice(i, 1);
+          }
+        }
+
         f1.update(getP1Input(), f2, spawnEffect);
         f2.update(getP2Input(), f1, spawnEffect);
         checkCombat();
@@ -716,6 +804,31 @@ function loop(now) {
 
     f1.draw(ctx, t);
     f2.draw(ctx, t);
+
+    // Draw Arena Power-Up Pickups
+    pickups.forEach((p) => {
+      const bob = Math.sin(t * 6) * 5;
+      ctx.save();
+      ctx.translate(p.x, p.y + bob);
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(0, 0, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#fff';
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 3;
+      ctx.strokeText(p.label, 0, -22);
+      ctx.fillText(p.label, 0, -22);
+      ctx.restore();
+    });
 
     for (let i = effects.length - 1; i >= 0; i--) {
       const ef = effects[i];

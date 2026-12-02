@@ -58,6 +58,7 @@
           <div class="center-hud">
             <div id="timer-box">60</div>
             <div id="stage-tag">DHOLAKPUR PALACE</div>
+            <div id="ladder-badge" class="hidden" style="margin-top:4px;font-size:10px;font-weight:900;background:#f97316;color:#111;padding:2px 8px;border-radius:99px;">ARCADE 1/3</div>
           </div>
 
           <!-- Player 2 HUD -->
@@ -142,6 +143,7 @@
             <div class="mode-group">
               <label>Mode:</label>
               <button class="pill active" data-mode="1p">1P vs CPU</button>
+              <button class="pill" data-mode="arcade">Arcade Ladder</button>
               <button class="pill" data-mode="2p">2P Local</button>
             </div>
             <div class="mode-group" id="difficulty-group">
@@ -171,7 +173,10 @@
               <label for="stage-select">Arena Stage:</label>
               <select id="stage-select"></select>
             </div>
-            <button id="btn-fight" class="fight-btn">FIGHT NOW!</button>
+            <div style="display:flex;gap:12px;align-items:center;">
+              <button id="btn-random" class="secondary-btn" type="button">🎲 RANDOM</button>
+              <button id="btn-fight" class="fight-btn">FIGHT NOW!</button>
+            </div>
           </div>
 
           <!-- P2 Preview -->
@@ -197,6 +202,7 @@
             <span id="victory-headline">Bheem takes home the Golden Ladoo Belt!</span>
           </div>
           <div class="victory-actions">
+            <button id="btn-next-ladder" class="fight-btn hidden">NEXT CHALLENGER →</button>
             <button id="btn-rematch" class="fight-btn">REMATCH</button>
             <button id="btn-char-select" class="secondary-btn">CHARACTER SELECT</button>
           </div>
