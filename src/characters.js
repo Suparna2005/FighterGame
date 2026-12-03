@@ -516,7 +516,7 @@ export const CHARACTERS = [
     world: 'Furfuri Nagar',
     homeStage: 'furfuri_nagar',
     specialName: 'Genius Idea Blast',
-    boostItem: 'Chai & Samosa Boost',
+    boostItem: 'Hot Chai & Samosa',
     quote: '"Aaj toh dimaag ki batti jal gayi!"',
     avatarBg: '#eab308',
     spriteSrc: 'assets/chars/patlu.jpg',

@@ -113,16 +113,16 @@ let lastBoostBtnState = '';
 
 function updateBoostButtonState() {
   if (!btnHudBoost || !f1) return;
-  const allowed = canUseComebackBoost();
-  const disabled = coins < BOOST_COST || !allowed;
-  const label = allowed
-    ? `${f1.char.boostItem} (${BOOST_COST}) [B]`
-    : `${f1.char.boostItem} (When Losing)`;
-  const key = `${disabled}|${label}`;
+  const visible = canUseComebackBoost() && coins >= BOOST_COST;
+  const label = `${f1.char.boostItem} (${BOOST_COST}) [B]`;
+  const key = `${visible}|${label}`;
   if (key !== lastBoostBtnState) {
     lastBoostBtnState = key;
-    setBtnContent(btnHudBoost, 'bolt', label);
-    btnHudBoost.disabled = disabled;
+    btnHudBoost.classList.toggle('hidden', !visible);
+    if (visible) {
+      setBtnContent(btnHudBoost, 'bolt', label);
+      btnHudBoost.disabled = false;
+    }
   }
 }
 
@@ -145,7 +145,7 @@ function activatePowerBoost(fighter) {
   fighter.boostTimer = 480; // 8 seconds of 1.5x power aura
   sfx.powerup();
   spawnEffect(`${fighter.char.boostItem.toUpperCase()}!`, fighter.x, fighter.y - 145, '#facc15', true);
-  setTicker(`COMEBACK BOOST! ${fighter.char.name} used ${fighter.char.boostItem} (-${BOOST_COST} Coins)!`);
+  setTicker(`${fighter.char.name} used ${fighter.char.boostItem} (-${BOOST_COST} Coins)!`);
   syncCoinsUI();
   return true;
 }
