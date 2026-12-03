@@ -2,7 +2,7 @@
 import { CHARACTERS } from './characters.js';
 import { STAGES } from './stages.js';
 import { Fighter } from './fighter.js';
-import { sfx } from './audio.js';
+import { sfx, TRACK_TITLES } from './audio.js';
 import { ICONS, setBtnContent } from './icons.js';
 
 const canvas = document.getElementById('game-canvas');
@@ -570,7 +570,7 @@ function startMatch(keepLadder = false) {
   controlsStrip.classList.remove('hidden');
   touchControls.classList.toggle('hidden', !touchEnabled);
 
-  setTicker(`LIVE FROM ${stage.name.toUpperCase()}: ${c1.name} vs ${c2.name} — Place your ladoos!`);
+  setTicker(`LIVE FROM ${stage.name.toUpperCase()}: ${c1.name} vs ${c2.name} — Now Playing: ${TRACK_TITLES[selectedStageId] || 'Stage Theme'}`);
   sfx.playMusic(selectedStageId);
   startRound();
 }
