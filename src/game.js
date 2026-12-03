@@ -27,9 +27,7 @@ const controlsStrip = document.getElementById('controls-strip');
 
 const btnTouch = document.getElementById('btn-touch');
 const btnPause = document.getElementById('btn-pause');
-const btnMusic = document.getElementById('btn-music');
 const btnSound = document.getElementById('btn-sound');
-const btnControls = document.getElementById('btn-controls');
 const btnCloseControls = document.getElementById('btn-close-controls');
 const btnEnterGame = document.getElementById('btn-enter-game');
 const btnLandingControls = document.getElementById('btn-landing-controls');
@@ -381,9 +379,7 @@ document.querySelectorAll('[data-diff]').forEach((btn) => {
 function initRealisticIcons() {
   setBtnContent(btnTouch, 'touch', 'Touch');
   setBtnContent(btnPause, 'pause', 'Pause');
-  setBtnContent(btnMusic, 'musicOn', 'Music ON');
   setBtnContent(btnSound, 'sfxOn', 'SFX ON');
-  setBtnContent(btnControls, 'gamepad', 'Controls');
   setBtnContent(btnMenu, 'gamepad', 'Select');
   setBtnContent(btnHome, 'home', 'Home');
   setBtnContent(btnEnterGame, 'play', 'PLAY NOW');
@@ -421,17 +417,10 @@ btnPauseRestart.addEventListener('click', () => {
 btnPauseMenu.addEventListener('click', returnToSelect);
 
 function syncMusicButtons(on) {
-  setBtnContent(btnMusic, on ? 'musicOn' : 'musicOff', on ? 'Music ON' : 'Music OFF');
   if (btnLandingMusic) {
     setBtnContent(btnLandingMusic, on ? 'musicOn' : 'musicOff', on ? 'MUSIC: ON' : 'MUSIC: OFF');
   }
 }
-
-btnMusic.addEventListener('click', () => {
-  sfx.ensureCtx();
-  const on = sfx.toggleMusic();
-  syncMusicButtons(on);
-});
 
 btnLandingMusic.addEventListener('click', () => {
   const ctx = sfx.ensureCtx();
@@ -481,7 +470,6 @@ const unlockLandingAudio = () => {
 window.addEventListener('pointerdown', unlockLandingAudio, { once: true });
 window.addEventListener('keydown', unlockLandingAudio, { once: true });
 
-btnControls.addEventListener('click', () => controlsModal.classList.remove('hidden'));
 btnCloseControls.addEventListener('click', () => controlsModal.classList.add('hidden'));
 
 btnMenu.addEventListener('click', returnToSelect);
