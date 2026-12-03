@@ -9,6 +9,7 @@ class SoundFX {
     this.currentTrack = null;
     this.stepIdx = 0;
     this.timerId = null;
+    this.htmlAudio = null;
   }
 
   ensureCtx() {
@@ -136,12 +137,28 @@ class SoundFX {
 
   playMusic(trackId) {
     this.currentTrack = trackId;
-    if (this.timerId) {
-      clearInterval(this.timerId);
-      this.timerId = null;
-    }
+    this.stopMusic(false);
     if (!this.musicEnabled) return;
 
+    // Try playing a real custom MP3 from assets/music/ first (e.g. bheem.mp3 for Dholakpur),
+    // and fall back cleanly to the built-in synth theme if no MP3 file is present.
+    const mp3Name =
+      trackId === 'dholakpur_palace' || trackId === 'dholakpur_akhada' ? 'bheem' : trackId;
+    const audio = new Audio(`assets/music/${mp3Name}.mp3`);
+    audio.loop = true;
+    audio.volume = 0.55;
+    this.htmlAudio = audio;
+
+    audio.play().catch(() => {
+      if (this.htmlAudio === audio) {
+        this.htmlAudio = null;
+        this.startSynthLoop(trackId);
+      }
+    });
+  }
+
+  startSynthLoop(trackId) {
+    if (!this.musicEnabled) return;
     const track = TRACKS[trackId] || TRACKS.menu;
     this.stepIdx = 0;
     const stepMs = Math.round((60 / track.bpm / 2) * 1000);
@@ -154,7 +171,6 @@ class SoundFX {
       const drumHit = track.drums[i % track.drums.length];
 
       if (leadFreq) {
-        // Dual detuned voice for rich synth-arcade lead
         this.playMusicVoice(leadFreq, (stepMs / 1000) * 1.15, track.leadType || 'triangle', 0.068, -6);
         this.playMusicVoice(leadFreq, (stepMs / 1000) * 1.15, 'sine', 0.045, 6);
       }
@@ -173,6 +189,11 @@ class SoundFX {
   }
 
   stopMusic(clearTrack = true) {
+    if (this.htmlAudio) {
+      this.htmlAudio.pause();
+      this.htmlAudio.currentTime = 0;
+      this.htmlAudio = null;
+    }
     if (this.timerId) {
       clearInterval(this.timerId);
       this.timerId = null;
@@ -292,11 +313,11 @@ const TRACKS = {
     drums: [1, 3, 2, 3, 1, 3, 2, 3]
   },
 
-  // Chhota Bheem / Dholakpur heroic dholak-style theme
+  // Chhota Bheem / Dholakpur title-inspired heroic dholak theme
   dholakpur_palace: {
-    title: 'Dholakpur Heroic Theme',
-    bpm: 148,
-    leadType: 'sawtooth',
+    title: 'Chhota Bheem — Dholakpur Theme',
+    bpm: 152,
+    leadType: 'triangle',
     chords: [
       [261.6, 329.6, 392],
       [293.7, 349.2, 440],
@@ -304,30 +325,30 @@ const TRACKS = {
       [196, 246.9, 293.7]
     ],
     lead: [
-      523.3, 523.3, 659.3, 784, 880, 784, 659.3, 523.3,
-      587.3, 659.3, 784, 659.3, 587.3, 523.3, 440, 392,
-      523.3, 659.3, 784, 1046.5, 880, 784, 659.3, 587.3,
-      659.3, 587.3, 523.3, 440, 523.3, 0, 392, 0
+      392, 392, 440, 392, 329.6, 293.7, 329.6, 392,
+      392, 392, 440, 392, 329.6, 293.7, 261.6, 293.7,
+      329.6, 392, 440, 0, 329.6, 392, 440, 0,
+      523.3, 523.3, 523.3, 440, 392, 329.6, 392, 0
     ],
     bass: [130.8, 196, 130.8, 196, 146.8, 220, 130.8, 196],
     drums: [1, 3, 1, 2, 1, 3, 2, 1]
   },
 
   dholakpur_akhada: {
-    title: 'Akhada Dholak Beat',
-    bpm: 154,
-    leadType: 'sawtooth',
+    title: 'Chhota Bheem — Akhada Theme',
+    bpm: 156,
+    leadType: 'triangle',
     chords: [
-      [220, 261.6, 329.6],
-      [196, 246.9, 293.7]
+      [261.6, 329.6, 392],
+      [220, 261.6, 329.6]
     ],
     lead: [
-      440, 0, 523.3, 587.3, 659.3, 784, 659.3, 587.3,
-      523.3, 587.3, 659.3, 523.3, 440, 392, 440, 0,
-      587.3, 659.3, 784, 880, 784, 659.3, 587.3, 523.3,
-      440, 523.3, 587.3, 523.3, 440, 0, 329.6, 0
+      392, 392, 440, 392, 329.6, 293.7, 329.6, 392,
+      392, 392, 440, 392, 329.6, 293.7, 261.6, 293.7,
+      329.6, 392, 440, 0, 329.6, 392, 440, 0,
+      523.3, 523.3, 523.3, 440, 392, 329.6, 392, 0
     ],
-    bass: [110, 164.8, 110, 164.8, 130.8, 196, 110, 164.8],
+    bass: [130.8, 196, 130.8, 196, 110, 164.8, 130.8, 196],
     drums: [1, 2, 1, 2, 1, 3, 2, 1]
   },
 
