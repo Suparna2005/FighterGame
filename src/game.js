@@ -21,7 +21,6 @@ const bannerSub = document.getElementById('banner-sub');
 const victoryOverlay = document.getElementById('victory-overlay');
 const victoryTitle = document.getElementById('victory-title');
 const victoryQuote = document.getElementById('victory-quote');
-const victoryHeadline = document.getElementById('victory-headline');
 const pauseOverlay = document.getElementById('pause-overlay');
 const controlsModal = document.getElementById('controls-modal');
 const controlsStrip = document.getElementById('controls-strip');
@@ -393,8 +392,6 @@ function initRealisticIcons() {
 
   const crown = document.getElementById('victory-crown');
   if (crown) crown.innerHTML = ICONS.trophy;
-  const newsTitle = document.getElementById('victory-news-title');
-  if (newsTitle) newsTitle.innerHTML = `${ICONS.news}<span>CARTOON TIMES FLASH:</span>`;
   const pauseH = document.getElementById('pause-heading');
   if (pauseH) pauseH.innerHTML = `${ICONS.pause}<span>MATCH PAUSED</span>`;
   const ctrlH = document.getElementById('controls-heading');
@@ -755,17 +752,14 @@ function endRound(winner) {
       if (gameMode === 'arcade' && champ === f1 && ladderStageIdx < 2) {
         addCoins(30);
         victoryTitle.textContent = `${champ.char.name.toUpperCase()} ADVANCES!`;
-        victoryHeadline.textContent = `Stage ${ladderStageIdx + 1}/3 cleared (+30 Coins)! ${loser.char.name} knocked out — get ready for the next challenger!`;
         btnNextLadder.classList.remove('hidden');
       } else if (gameMode === 'arcade' && champ === f1 && ladderStageIdx === 2) {
         addCoins(60);
         victoryTitle.textContent = `GRAND CHAMPION: ${champ.char.name.toUpperCase()}!`;
-        victoryHeadline.textContent = `${champ.char.name} conquered the Arcade Ladder (+60 Coins) and claimed the Golden Ladoo Trophy!`;
         btnNextLadder.classList.add('hidden');
       } else {
         if (champ === f1) addCoins(30);
         victoryTitle.textContent = `${champ.char.name.toUpperCase()} WINS!`;
-        victoryHeadline.textContent = `${champ.char.name} claims the ${STAGES[selectedStageId].name} Championship Belt! ${loser.char.name} demands a recount & free snacks.`;
         btnNextLadder.classList.add('hidden');
       }
       victoryQuote.textContent = champ.char.quote;
