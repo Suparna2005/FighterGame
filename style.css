@@ -217,6 +217,18 @@ body {
   object-fit: contain;
   padding: 6px;
   background: radial-gradient(circle at center, rgba(251, 191, 36, 0.18), rgba(15, 23, 42, 0.9));
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.cast-card img.ready,
+.tile-avatar img.ready {
+  opacity: 1;
+}
+
+.tile-avatar img {
+  opacity: 0;
+  transition: opacity 0.18s ease;
 }
 
 .cast-card span {

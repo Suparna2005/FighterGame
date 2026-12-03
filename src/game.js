@@ -247,7 +247,7 @@ function initSelectUI() {
     tile.className = 'char-tile';
     tile.innerHTML = `
       <div class="tile-avatar" style="background:radial-gradient(circle, ${char.avatarBg}55, #0f172a); overflow:hidden;">
-        <img data-char="${char.id}" src="${char.spriteSrc}" alt="${char.name}" style="width:100%;height:100%;object-fit:contain;padding:3px;" />
+        <img data-char="${char.id}" alt="${char.name}" style="width:100%;height:100%;object-fit:contain;padding:3px;" />
       </div>
       <div class="tile-name">${char.name}</div>
     `;
@@ -288,22 +288,25 @@ function initSelectUI() {
     refreshSelectUI();
   });
 
-  const waitSprites = setInterval(() => {
-    CHARACTERS.forEach((c) => {
-      if (c.sprite.ready && c.sprite.dataUrl) {
-        document.querySelectorAll(`img[data-char="${c.id}"]`).forEach((img) => {
-          if (img.src !== c.sprite.dataUrl) img.src = c.sprite.dataUrl;
-        });
-      }
-    });
-    if (CHARACTERS.every((c) => c.sprite.ready)) {
-      clearInterval(waitSprites);
-    }
-    if (phase === 'select') refreshSelectUI();
-  }, 180);
-
+  applyCleanPortraits();
   refreshSelectUI();
 }
+
+function applyCleanPortraits() {
+  CHARACTERS.forEach((c) => {
+    if (c.sprite.ready && c.sprite.dataUrl) {
+      document.querySelectorAll(`img[data-char="${c.id}"]`).forEach((img) => {
+        if (img.src !== c.sprite.dataUrl) img.src = c.sprite.dataUrl;
+        img.classList.add('ready');
+      });
+    }
+  });
+}
+
+window.addEventListener('cartoonSpriteReady', () => {
+  applyCleanPortraits();
+  if (phase === 'select') refreshSelectUI();
+});
 
 function renderMiniPreview(containerId, char) {
   const container = document.getElementById(containerId);
@@ -447,6 +450,7 @@ btnEnterGame.addEventListener('click', () => {
   selectScreen.classList.remove('hidden');
   btnHome.classList.remove('hidden');
   phase = 'select';
+  applyCleanPortraits();
   refreshSelectUI();
 });
 
@@ -487,6 +491,7 @@ btnRandom.addEventListener('click', () => {
   } while (p2CharIdx === p1CharIdx);
   selectedStageId = CHARACTERS[p2CharIdx].homeStage;
   stageSelect.value = selectedStageId;
+  applyCleanPortraits();
   refreshSelectUI();
 });
 

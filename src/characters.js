@@ -115,6 +115,7 @@ function loadChromaSprite(src) {
       sprite.width = cw;
       sprite.height = ch;
       sprite.ready = true;
+      window.dispatchEvent(new CustomEvent('cartoonSpriteReady', { detail: { sprite } }));
     }
   };
   sprite.rawImg.src = src;
