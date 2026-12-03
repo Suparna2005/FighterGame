@@ -37,7 +37,6 @@ const btnLandingControls = document.getElementById('btn-landing-controls');
 const btnLandingMusic = document.getElementById('btn-landing-music');
 const btnMenu = document.getElementById('btn-menu');
 const btnHome = document.getElementById('btn-home');
-const btnEquipBoost = document.getElementById('btn-equip-boost');
 const btnHudBoost = document.getElementById('btn-hud-boost');
 const coinPill = document.getElementById('coin-pill');
 const btnRandom = document.getElementById('btn-random');
@@ -100,26 +99,37 @@ let nextPickupAt = 0;
 let ladderOpponents = [];
 let ladderStageIdx = 0;
 
-// Coin & Power Boost State
+// Coin & Comeback Power Boost State
 const BOOST_COST = 25;
 let coins = Number(localStorage.getItem('cartoonClashCoins'));
 if (!Number.isFinite(coins) || coins < 0) coins = 100;
-let equipBoost = false;
+
+function canUseComebackBoost() {
+  if (!f1 || !f2 || phase !== 'fighting') return false;
+  return f1.health < f2.health || f1.health <= 45 || f2.roundsWon > f1.roundsWon;
+}
+
+let lastBoostBtnState = '';
+
+function updateBoostButtonState() {
+  if (!btnHudBoost || !f1) return;
+  const allowed = canUseComebackBoost();
+  const disabled = coins < BOOST_COST || !allowed;
+  const label = allowed
+    ? `${f1.char.boostItem} (${BOOST_COST}) [B]`
+    : `${f1.char.boostItem} (When Losing)`;
+  const key = `${disabled}|${label}`;
+  if (key !== lastBoostBtnState) {
+    lastBoostBtnState = key;
+    setBtnContent(btnHudBoost, 'bolt', label);
+    btnHudBoost.disabled = disabled;
+  }
+}
 
 function syncCoinsUI() {
   localStorage.setItem('cartoonClashCoins', String(coins));
   setBtnContent(coinPill, 'coin', String(coins));
-  if (btnHudBoost && f1) {
-    setBtnContent(btnHudBoost, 'bolt', `${f1.char.boostItem} (${BOOST_COST}) [B]`);
-    btnHudBoost.disabled = coins < BOOST_COST || phase !== 'fighting';
-  }
-  if (btnEquipBoost) {
-    const c1 = CHARACTERS[p1CharIdx];
-    const label = equipBoost ? `${c1.boostItem} EQUIPPED` : `${c1.boostItem} (${BOOST_COST})`;
-    setBtnContent(btnEquipBoost, 'bolt', label);
-    btnEquipBoost.classList.toggle('equipped', equipBoost);
-    btnEquipBoost.disabled = coins < BOOST_COST && !equipBoost;
-  }
+  updateBoostButtonState();
 }
 
 function addCoins(amount) {
@@ -128,14 +138,14 @@ function addCoins(amount) {
 }
 
 function activatePowerBoost(fighter) {
-  if (!fighter || coins < BOOST_COST) return false;
+  if (!fighter || coins < BOOST_COST || !canUseComebackBoost()) return false;
   coins -= BOOST_COST;
   fighter.health = Math.min(fighter.maxHealth, fighter.health + 25);
   fighter.superMeter = Math.min(100, fighter.superMeter + 35);
   fighter.boostTimer = 480; // 8 seconds of 1.5x power aura
   sfx.powerup();
   spawnEffect(`${fighter.char.boostItem.toUpperCase()}!`, fighter.x, fighter.y - 145, '#facc15', true);
-  setTicker(`POWER BOOST! ${fighter.char.name} used ${fighter.char.boostItem} (-${BOOST_COST} Coins)!`);
+  setTicker(`COMEBACK BOOST! ${fighter.char.name} used ${fighter.char.boostItem} (-${BOOST_COST} Coins)!`);
   syncCoinsUI();
   return true;
 }
@@ -481,12 +491,6 @@ btnMenu.addEventListener('click', returnToSelect);
 btnHome.addEventListener('click', returnToLanding);
 btnCharSelect.addEventListener('click', returnToSelect);
 
-btnEquipBoost.addEventListener('click', () => {
-  if (!equipBoost && coins < BOOST_COST) return;
-  equipBoost = !equipBoost;
-  syncCoinsUI();
-});
-
 btnHudBoost.addEventListener('click', () => {
   if (phase === 'fighting' && f1) activatePowerBoost(f1);
 });
@@ -650,10 +654,6 @@ function startRound() {
     if (phase === 'intro') {
       showBanner('FIGHT!', '', 700);
       phase = 'fighting';
-      if (equipBoost && roundNum === 1) {
-        equipBoost = false;
-        activatePowerBoost(f1);
-      }
       syncCoinsUI();
     }
   }, 1150);
@@ -805,6 +805,7 @@ function updateHUD() {
 
   [...p1RoundsEl.children].forEach((dot, i) => dot.classList.toggle('won', i < f1.roundsWon));
   [...p2RoundsEl.children].forEach((dot, i) => dot.classList.toggle('won', i < f2.roundsWon));
+  updateBoostButtonState();
 }
 
 function loop(now) {
