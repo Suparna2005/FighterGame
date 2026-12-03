@@ -121,71 +121,160 @@ function loadChromaSprite(src) {
   return sprite;
 }
 
-function drawCharacterSprite(ctx, sprite, state, t, targetHeight, auraColor) {
+function easeOutCubic(x) {
+  return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+}
+
+function attackCurve(timer, total, peakAt = 0.3) {
+  const p = Math.max(0, Math.min(1, timer / total));
+  if (p < peakAt) {
+    // Wind-up anticipation (-0.25) -> explosive snap to 1.0
+    const w = p / peakAt;
+    return w < 0.45 ? -0.28 * (w / 0.45) : -0.28 + 1.28 * easeOutCubic((w - 0.45) / 0.55);
+  }
+  // Smooth follow-through back to 0
+  return 1 - easeOutCubic((p - peakAt) / (1 - peakAt));
+}
+
+function drawSlicedPose(ctx, img, drawW, drawH, {
+  lowerX = 0, lowerY = 0, lowerRot = 0, lowerSkew = 0,
+  upperX = 0, upperY = 0, upperRot = 0, upperSkew = 0
+}) {
+  const srcW = img.naturalWidth || img.width;
+  const srcH = img.naturalHeight || img.height;
+  const splitSrcY = Math.round(srcH * 0.56);
+  const splitDrawY = -drawH * 0.44; // 0 is feet, -drawH is top of head
+
+  // Lower body (legs & feet, anchored at ground)
+  ctx.save();
+  ctx.translate(lowerX, lowerY);
+  ctx.rotate(lowerRot);
+  ctx.transform(1, 0, lowerSkew, 1, 0, 0);
+  ctx.drawImage(
+    img,
+    0, splitSrcY, srcW, srcH - splitSrcY,
+    -drawW / 2, splitDrawY, drawW, -splitDrawY
+  );
+  ctx.restore();
+
+  // Upper body (torso, arms, head — pivots independently at waist!)
+  ctx.save();
+  ctx.translate(upperX, splitDrawY + upperY);
+  ctx.rotate(upperRot);
+  ctx.transform(1, 0, upperSkew, 1, 0, 0);
+  ctx.drawImage(
+    img,
+    0, 0, srcW, splitSrcY + Math.round(srcH * 0.05),
+    -drawW / 2, -drawH - splitDrawY, drawW, drawH + splitDrawY + drawH * 0.05
+  );
+  ctx.restore();
+}
+
+function drawCharacterSprite(ctx, sprite, state, t, targetHeight, auraColor, stateTimer = 0, vy = 0) {
   if (!sprite.ready) return;
 
   const aspect = sprite.width / sprite.height;
   const drawH = targetHeight;
   const drawW = drawH * aspect;
 
-  let offsetX = 0;
-  let offsetY = 0;
-  let scaleX = 1;
-  let scaleY = 1;
-  let rot = 0;
+  let lowerX = 0, lowerY = 0, lowerRot = 0, lowerSkew = 0;
+  let upperX = 0, upperY = 0, upperRot = 0, upperSkew = 0;
+  let scaleX = 1, scaleY = 1;
+  let drawGhost = false;
 
   if (state === 'idle') {
-    const breath = Math.sin(t * 5) * 0.025;
-    scaleY = 1 + breath;
-    scaleX = 1 - breath * 0.6;
+    const breath = Math.sin(t * 4.5);
+    upperY = breath * 2.5;
+    upperSkew = breath * 0.025;
+    scaleY = 1 + breath * 0.02;
+    scaleX = 1 - breath * 0.015;
   } else if (state === 'walk') {
-    offsetY = -Math.abs(Math.sin(t * 14)) * 10;
-    rot = Math.sin(t * 14) * 0.06;
+    const stride = Math.sin(t * 15);
+    const bounce = Math.abs(Math.cos(t * 15));
+    lowerY = -bounce * 6;
+    lowerSkew = stride * 0.11;
+    upperY = -bounce * 9;
+    upperX = 4;
+    upperSkew = -0.09 + stride * 0.04;
+    upperRot = 0.05;
   } else if (state === 'jump') {
-    scaleY = 1.07;
-    scaleX = 0.94;
-    rot = -0.06;
+    const stretch = Math.max(-0.1, Math.min(0.14, -vy * 0.008));
+    scaleY = 1 + stretch;
+    scaleX = 1 - stretch * 0.6;
+    upperRot = vy < 0 ? -0.08 : 0.08;
+    lowerRot = vy < 0 ? 0.06 : -0.06;
   } else if (state === 'crouch' || state === 'block') {
-    scaleY = 0.84;
-    scaleX = 1.08;
+    scaleY = 0.86;
+    scaleX = 1.07;
+    upperY = 8;
+    upperSkew = 0.1;
+  } else if (state === 'dash') {
+    const c = attackCurve(stateTimer, 12, 0.35);
+    upperX = 18 * c;
+    upperSkew = -0.24 * c;
+    lowerSkew = -0.14 * c;
+    drawGhost = true;
   } else if (state === 'light') {
-    offsetX = 24;
-    rot = 0.12;
-    scaleX = 1.08;
+    const c = attackCurve(stateTimer, 14, 0.28);
+    upperX = 28 * c;
+    upperRot = 0.16 * c;
+    upperSkew = -0.22 * c;
+    lowerX = 6 * c;
+    scaleX = 1 + 0.08 * Math.max(0, c);
   } else if (state === 'heavy') {
-    offsetX = 34;
-    rot = 0.18;
-    scaleX = 1.14;
-    scaleY = 0.96;
+    const c = attackCurve(stateTimer, 22, 0.32);
+    upperX = 38 * c;
+    upperY = -6 * Math.max(0, c);
+    upperRot = 0.24 * c;
+    upperSkew = -0.28 * c;
+    lowerX = 12 * c;
+    lowerRot = -0.08 * c;
+    scaleX = 1 + 0.12 * Math.max(0, c);
+    drawGhost = c > 0.45;
   } else if (state === 'sweep') {
-    offsetX = 28;
-    offsetY = 12;
-    rot = 0.35;
-    scaleY = 0.78;
-    scaleX = 1.18;
+    const c = attackCurve(stateTimer, 22, 0.3);
+    lowerX = 26 * c;
+    lowerRot = 0.32 * c;
+    upperX = -8 * c;
+    upperY = 18 * Math.max(0, c);
+    upperRot = -0.22 * c;
+    scaleY = 1 - 0.18 * Math.max(0, c);
   } else if (state === 'grab') {
-    offsetX = 30;
-    rot = 0.14;
-    scaleX = 1.12;
+    const c = attackCurve(stateTimer, 22, 0.3);
+    upperX = 34 * c;
+    upperRot = 0.18 * c;
+    upperSkew = -0.2 * c;
+    lowerX = 10 * c;
   } else if (state === 'special') {
-    offsetX = 40;
-    scaleX = 1.16 + Math.sin(t * 30) * 0.04;
-    scaleY = 1.06;
-    rot = 0.1;
+    const c = attackCurve(stateTimer, 30, 0.28);
+    upperX = 46 * c;
+    upperY = -10 * Math.max(0, c);
+    upperRot = 0.2 * c;
+    upperSkew = -0.3 * c;
+    lowerX = 16 * c;
+    scaleX = 1 + 0.15 * Math.max(0, c);
+    scaleY = 1 + 0.05 * Math.max(0, c);
+    drawGhost = true;
   } else if (state === 'hit') {
-    offsetX = -14;
-    rot = -0.22;
+    const c = 1 - easeOutCubic(stateTimer / 18);
+    upperX = -20 * c;
+    upperRot = -0.28 * c;
+    upperSkew = 0.22 * c;
+    lowerX = -8 * c;
   } else if (state === 'ko') {
-    offsetY = -20;
-    rot = -Math.PI / 2;
+    const fall = easeOutCubic(stateTimer / 22);
+    lowerY = -18 * fall;
+    upperY = -18 * fall;
+    lowerRot = (-Math.PI / 2) * fall;
+    upperRot = (-Math.PI / 2) * fall;
   } else if (state === 'victory') {
-    offsetY = -Math.abs(Math.sin(t * 8)) * 16;
-    scaleY = 1.04;
+    const jump = Math.abs(Math.sin(t * 7));
+    lowerY = -jump * 16;
+    upperY = -jump * 20;
+    upperSkew = Math.sin(t * 7) * 0.06;
   }
 
   ctx.save();
-  ctx.translate(offsetX, offsetY);
-  ctx.rotate(rot);
   ctx.scale(scaleX, scaleY);
 
   // Super aura behind character during special
@@ -196,25 +285,40 @@ function drawCharacterSprite(ctx, sprite, state, t, targetHeight, auraColor) {
     ctx.fillStyle = auraColor;
     ctx.globalAlpha = 0.35;
     ctx.beginPath();
-    ctx.ellipse(0, -drawH * 0.5, drawW * 0.6, drawH * 0.52, 0, 0, Math.PI * 2);
+    ctx.ellipse(upperX * 0.5, -drawH * 0.5, drawW * 0.62, drawH * 0.54, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
 
-  // Hit flash tint
-  if (state === 'hit') {
-    ctx.filter = 'brightness(1.45) saturate(1.4)';
+  // Motion-blur afterimage ghost
+  if (drawGhost) {
+    ctx.save();
+    ctx.globalAlpha = 0.26;
+    ctx.translate(-18, 0);
+    drawSlicedPose(ctx, sprite.canvas, drawW, drawH, {
+      lowerX: lowerX * 0.5, lowerY, lowerRot, lowerSkew,
+      upperX: upperX * 0.5, upperY, upperRot, upperSkew
+    });
+    ctx.restore();
   }
 
-  ctx.drawImage(sprite.canvas, -drawW / 2, -drawH, drawW, drawH);
+  // Hit flash tint
+  if (state === 'hit' && stateTimer < 5) {
+    ctx.filter = 'brightness(1.65) saturate(1.4)';
+  }
 
-  // Motion slash arc on attacks
-  if (state === 'light' || state === 'heavy' || state === 'special') {
+  drawSlicedPose(ctx, sprite.canvas, drawW, drawH, {
+    lowerX, lowerY, lowerRot, lowerSkew,
+    upperX, upperY, upperRot, upperSkew
+  });
+
+  // Dynamic motion slash arc on attacks
+  if (['light', 'heavy', 'sweep', 'special'].includes(state) && stateTimer >= 3 && stateTimer <= 16) {
     ctx.strokeStyle = state === 'special' ? auraColor : '#ffffff';
     ctx.lineWidth = state === 'special' ? 7 : 4;
-    ctx.globalAlpha = 0.78;
+    ctx.globalAlpha = 0.8;
     ctx.beginPath();
-    ctx.arc(drawW * 0.35, -drawH * 0.55, state === 'special' ? 52 : 34, -0.9, 0.9);
+    ctx.arc(drawW * 0.35 + upperX * 0.5, -drawH * 0.55 + upperY, state === 'special' ? 54 : 36, -0.9, 0.9);
     ctx.stroke();
   }
 
@@ -248,8 +352,8 @@ export const CHARACTERS = [
     targetHeight: 162,
     auraColor: '#facc15',
     stats: { speed: 6.2, jump: 15.5, power: 1.08, weight: 1.0 },
-    draw(ctx, state, t) {
-      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor);
+    draw(ctx, state, t, st, vy) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor, st, vy);
     }
   },
   {
@@ -266,8 +370,8 @@ export const CHARACTERS = [
     targetHeight: 176,
     auraColor: '#ef4444',
     stats: { speed: 4.9, jump: 14.0, power: 1.24, weight: 1.25 },
-    draw(ctx, state, t) {
-      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor);
+    draw(ctx, state, t, st, vy) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor, st, vy);
     }
   },
   {
@@ -284,8 +388,8 @@ export const CHARACTERS = [
     targetHeight: 174,
     auraColor: '#fb923c',
     stats: { speed: 5.1, jump: 14.2, power: 1.18, weight: 1.2 },
-    draw(ctx, state, t) {
-      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor);
+    draw(ctx, state, t, st, vy) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor, st, vy);
     }
   },
   {
@@ -302,8 +406,8 @@ export const CHARACTERS = [
     targetHeight: 172,
     auraColor: '#38bdf8',
     stats: { speed: 6.6, jump: 16.0, power: 0.98, weight: 0.92 },
-    draw(ctx, state, t) {
-      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor);
+    draw(ctx, state, t, st, vy) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor, st, vy);
     }
   },
   {
@@ -320,8 +424,8 @@ export const CHARACTERS = [
     targetHeight: 172,
     auraColor: '#a855f7',
     stats: { speed: 6.3, jump: 15.6, power: 1.04, weight: 0.96 },
-    draw(ctx, state, t) {
-      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor);
+    draw(ctx, state, t, st, vy) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor, st, vy);
     }
   },
   {
@@ -338,8 +442,8 @@ export const CHARACTERS = [
     targetHeight: 146,
     auraColor: '#facc15',
     stats: { speed: 6.9, jump: 16.2, power: 0.96, weight: 0.85 },
-    draw(ctx, state, t) {
-      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor);
+    draw(ctx, state, t, st, vy) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor, st, vy);
     }
   },
   {
@@ -356,8 +460,8 @@ export const CHARACTERS = [
     targetHeight: 160,
     auraColor: '#4ade80',
     stats: { speed: 5.8, jump: 14.8, power: 1.06, weight: 1.08 },
-    draw(ctx, state, t) {
-      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor);
+    draw(ctx, state, t, st, vy) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor, st, vy);
     }
   },
   {
@@ -374,8 +478,8 @@ export const CHARACTERS = [
     targetHeight: 174,
     auraColor: '#a3e635',
     stats: { speed: 6.1, jump: 15.8, power: 1.02, weight: 0.94 },
-    draw(ctx, state, t) {
-      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor);
+    draw(ctx, state, t, st, vy) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor, st, vy);
     }
   },
   {
@@ -392,8 +496,8 @@ export const CHARACTERS = [
     targetHeight: 158,
     auraColor: '#38bdf8',
     stats: { speed: 6.0, jump: 15.2, power: 1.12, weight: 1.05 },
-    draw(ctx, state, t) {
-      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor);
+    draw(ctx, state, t, st, vy) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor, st, vy);
     }
   },
   {
@@ -410,8 +514,8 @@ export const CHARACTERS = [
     targetHeight: 174,
     auraColor: '#fde047',
     stats: { speed: 6.5, jump: 15.6, power: 1.0, weight: 0.88 },
-    draw(ctx, state, t) {
-      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor);
+    draw(ctx, state, t, st, vy) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor, st, vy);
     }
   },
   {
@@ -428,8 +532,8 @@ export const CHARACTERS = [
     targetHeight: 156,
     auraColor: '#f472b6',
     stats: { speed: 6.7, jump: 16.1, power: 1.02, weight: 0.86 },
-    draw(ctx, state, t) {
-      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor);
+    draw(ctx, state, t, st, vy) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor, st, vy);
     }
   },
   {
@@ -446,8 +550,8 @@ export const CHARACTERS = [
     targetHeight: 142,
     auraColor: '#fbbf24',
     stats: { speed: 7.1, jump: 16.5, power: 0.95, weight: 0.8 },
-    draw(ctx, state, t) {
-      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor);
+    draw(ctx, state, t, st, vy) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor, st, vy);
     }
   }
 ];

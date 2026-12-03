@@ -369,7 +369,7 @@ export class Fighter {
     }
 
     ctx.scale(this.facing, 1);
-    this.char.draw(ctx, this.state, t);
+    this.char.draw(ctx, this.state, t, this.stateTimer, this.vy);
 
     if (this.state === 'block') {
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.78)';
