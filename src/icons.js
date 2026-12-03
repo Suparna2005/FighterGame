@@ -90,7 +90,19 @@ export const ICONS = {
 
   arrowLeft: `<svg class="ui-icon" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#f8fafc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   arrowRight: `<svg class="ui-icon" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="#f8fafc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  arrowUp: `<svg class="ui-icon" viewBox="0 0 24 24" fill="none"><path d="M5 15l7-7 7 7" stroke="#f8fafc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+  arrowUp: `<svg class="ui-icon" viewBox="0 0 24 24" fill="none"><path d="M5 15l7-7 7 7" stroke="#f8fafc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+
+  coin: `<svg class="ui-icon" viewBox="0 0 24 24" fill="none">
+    <defs><linearGradient id="gCoin" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#facc15"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>
+    <circle cx="12" cy="12" r="9.5" fill="url(#gCoin)" stroke="#fde047" stroke-width="1.5"/>
+    <circle cx="12" cy="12" r="6.5" stroke="#92400e" stroke-width="1.2" opacity="0.55"/>
+    <path d="M12 7.5v9M14.2 9.5c0-.9-1-1.5-2.2-1.5s-2.2.6-2.2 1.5 1 1.4 2.2 1.6 2.2.7 2.2 1.7-1 1.6-2.2 1.6-2.2-.7-2.2-1.6" stroke="#78350f" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>`,
+
+  bolt: `<svg class="ui-icon" viewBox="0 0 24 24" fill="none">
+    <defs><linearGradient id="gBolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#f97316"/></linearGradient></defs>
+    <path d="M13 2L4.5 13.5h6L9.5 22l10-12h-6L13 2z" fill="url(#gBolt)" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>
+  </svg>`
 };
 
 export function setBtnContent(el, iconKey, text) {

@@ -18,6 +18,7 @@
         <h1>CARTOON CLASH</h1>
       </div>
       <div class="top-controls">
+        <div id="coin-pill" class="coin-pill" title="Earn coins by winning rounds, combos & matches!">100</div>
         <button id="btn-touch" class="icon-btn" title="Toggle On-Screen Touch Controls">Touch</button>
         <button id="btn-pause" class="icon-btn hidden" title="Pause (Esc)">Pause</button>
         <button id="btn-music" class="icon-btn" title="Toggle Music">Music ON</button>
@@ -51,7 +52,10 @@
               <div id="p1-super" class="super-fill"></div>
               <span class="super-label">SHAKTI / SUPER</span>
             </div>
-            <div id="p1-combo" class="combo-badge hidden">2 HIT COMBO!</div>
+            <div class="p1-hud-extras">
+              <button id="btn-hud-boost" class="hud-boost-btn" title="Spend 25 Coins for Power Boost (Key: B)">BOOST (25)</button>
+              <div id="p1-combo" class="combo-badge hidden">2 HIT COMBO!</div>
+            </div>
           </div>
 
           <!-- Center Timer & Stage -->
@@ -172,7 +176,8 @@
           <!-- Roster Grid -->
           <div class="roster-center">
             <div id="roster-grid" class="roster-grid"></div>
-            <div style="display:flex;gap:12px;align-items:center;">
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;">
+              <button id="btn-equip-boost" class="secondary-btn" type="button" title="Start Round 1 with your character's Power Boost (25 Coins)">Golden Ladoo (25)</button>
               <button id="btn-random" class="secondary-btn" type="button">🎲 RANDOM</button>
               <button id="btn-fight" class="fight-btn">FIGHT NOW!</button>
             </div>

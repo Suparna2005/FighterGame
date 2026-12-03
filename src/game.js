@@ -37,6 +37,9 @@ const btnLandingControls = document.getElementById('btn-landing-controls');
 const btnLandingMusic = document.getElementById('btn-landing-music');
 const btnMenu = document.getElementById('btn-menu');
 const btnHome = document.getElementById('btn-home');
+const btnEquipBoost = document.getElementById('btn-equip-boost');
+const btnHudBoost = document.getElementById('btn-hud-boost');
+const coinPill = document.getElementById('coin-pill');
 const btnRandom = document.getElementById('btn-random');
 const btnFight = document.getElementById('btn-fight');
 const btnNextLadder = document.getElementById('btn-next-ladder');
@@ -97,6 +100,46 @@ let nextPickupAt = 0;
 let ladderOpponents = [];
 let ladderStageIdx = 0;
 
+// Coin & Power Boost State
+const BOOST_COST = 25;
+let coins = Number(localStorage.getItem('cartoonClashCoins'));
+if (!Number.isFinite(coins) || coins < 0) coins = 100;
+let equipBoost = false;
+
+function syncCoinsUI() {
+  localStorage.setItem('cartoonClashCoins', String(coins));
+  setBtnContent(coinPill, 'coin', String(coins));
+  if (btnHudBoost && f1) {
+    setBtnContent(btnHudBoost, 'bolt', `${f1.char.boostItem} (${BOOST_COST}) [B]`);
+    btnHudBoost.disabled = coins < BOOST_COST || phase !== 'fighting';
+  }
+  if (btnEquipBoost) {
+    const c1 = CHARACTERS[p1CharIdx];
+    const label = equipBoost ? `${c1.boostItem} EQUIPPED` : `${c1.boostItem} (${BOOST_COST})`;
+    setBtnContent(btnEquipBoost, 'bolt', label);
+    btnEquipBoost.classList.toggle('equipped', equipBoost);
+    btnEquipBoost.disabled = coins < BOOST_COST && !equipBoost;
+  }
+}
+
+function addCoins(amount) {
+  coins += amount;
+  syncCoinsUI();
+}
+
+function activatePowerBoost(fighter) {
+  if (!fighter || coins < BOOST_COST) return false;
+  coins -= BOOST_COST;
+  fighter.health = Math.min(fighter.maxHealth, fighter.health + 25);
+  fighter.superMeter = Math.min(100, fighter.superMeter + 35);
+  fighter.boostTimer = 480; // 8 seconds of 1.5x power aura
+  sfx.powerup();
+  spawnEffect(`${fighter.char.boostItem.toUpperCase()}!`, fighter.x, fighter.y - 145, '#facc15', true);
+  setTicker(`POWER BOOST! ${fighter.char.name} used ${fighter.char.boostItem} (-${BOOST_COST} Coins)!`);
+  syncCoinsUI();
+  return true;
+}
+
 // Live Cartoon Breaking News Headlines
 const AMBIENT_HEADLINES = [
   'Tuntun Aunty warns: Ladoo prices surging due to heavy arena demand!',
@@ -126,6 +169,10 @@ window.addEventListener('keydown', (e) => {
   }
   if (code === 'Escape' && (phase === 'fighting' || phase === 'paused')) {
     togglePause();
+    return;
+  }
+  if (code === 'KeyB' && phase === 'fighting' && f1) {
+    activatePowerBoost(f1);
     return;
   }
   if (!keysDown.has(code)) {
@@ -304,6 +351,7 @@ function refreshSelectUI() {
 
   p2BadgeLabel.textContent = gameMode === '2p' ? 'P2' : 'CPU';
   difficultyGroup.style.display = gameMode === '1p' ? 'flex' : 'none';
+  syncCoinsUI();
 }
 
 document.querySelectorAll('[data-mode]').forEach((btn) => {
@@ -432,6 +480,16 @@ btnCloseControls.addEventListener('click', () => controlsModal.classList.add('hi
 btnMenu.addEventListener('click', returnToSelect);
 btnHome.addEventListener('click', returnToLanding);
 btnCharSelect.addEventListener('click', returnToSelect);
+
+btnEquipBoost.addEventListener('click', () => {
+  if (!equipBoost && coins < BOOST_COST) return;
+  equipBoost = !equipBoost;
+  syncCoinsUI();
+});
+
+btnHudBoost.addEventListener('click', () => {
+  if (phase === 'fighting' && f1) activatePowerBoost(f1);
+});
 
 btnRandom.addEventListener('click', () => {
   p1CharIdx = Math.floor(Math.random() * CHARACTERS.length);
@@ -592,6 +650,11 @@ function startRound() {
     if (phase === 'intro') {
       showBanner('FIGHT!', '', 700);
       phase = 'fighting';
+      if (equipBoost && roundNum === 1) {
+        equipBoost = false;
+        activatePowerBoost(f1);
+      }
+      syncCoinsUI();
     }
   }, 1150);
 }
@@ -626,7 +689,8 @@ function checkCombat() {
       if (landed) {
         f1.registerLandedHit();
         if (f1.comboCount >= 3) {
-          setTicker(`UNBELIEVABLE! ${f1.char.name} lands a ${f1.comboCount}-HIT COMBO on ${f2.char.name}!`);
+          addCoins(5);
+          setTicker(`UNBELIEVABLE! ${f1.char.name} lands a ${f1.comboCount}-HIT COMBO (+5 Coins)!`);
         } else if (atk1.word === 'SUPER!!') {
           setTicker(`MEGA HIT! ${f1.char.name} unleashes ${f1.char.specialName}!!`);
         }
@@ -669,7 +733,8 @@ function endRound(winner) {
   if (winner === f1) {
     f1.roundsWon++;
     f1.state = 'victory';
-    showBanner('K.O.!', `${f1.char.name} takes the round!`, 1800);
+    addCoins(10);
+    showBanner('K.O.!', `${f1.char.name} takes the round! (+10 Coins)`, 1800);
     setTicker(`BREAKING: ${f1.char.name} flattens ${f2.char.name} in ${STAGES[selectedStageId].name}!`);
   } else if (winner === f2) {
     f2.roundsWon++;
@@ -688,14 +753,17 @@ function endRound(winner) {
       phase = 'matchOver';
       sfx.victory();
       if (gameMode === 'arcade' && champ === f1 && ladderStageIdx < 2) {
+        addCoins(30);
         victoryTitle.textContent = `${champ.char.name.toUpperCase()} ADVANCES!`;
-        victoryHeadline.textContent = `Stage ${ladderStageIdx + 1}/3 cleared! ${loser.char.name} knocked out — get ready for the next challenger!`;
+        victoryHeadline.textContent = `Stage ${ladderStageIdx + 1}/3 cleared (+30 Coins)! ${loser.char.name} knocked out — get ready for the next challenger!`;
         btnNextLadder.classList.remove('hidden');
       } else if (gameMode === 'arcade' && champ === f1 && ladderStageIdx === 2) {
+        addCoins(60);
         victoryTitle.textContent = `GRAND CHAMPION: ${champ.char.name.toUpperCase()}!`;
-        victoryHeadline.textContent = `${champ.char.name} conquered the entire 3-stage Arcade Ladder and claimed the Golden Ladoo Trophy!`;
+        victoryHeadline.textContent = `${champ.char.name} conquered the Arcade Ladder (+60 Coins) and claimed the Golden Ladoo Trophy!`;
         btnNextLadder.classList.add('hidden');
       } else {
+        if (champ === f1) addCoins(30);
         victoryTitle.textContent = `${champ.char.name.toUpperCase()} WINS!`;
         victoryHeadline.textContent = `${champ.char.name} claims the ${STAGES[selectedStageId].name} Championship Belt! ${loser.char.name} demands a recount & free snacks.`;
         btnNextLadder.classList.add('hidden');
@@ -865,4 +933,5 @@ function loop(now) {
 
 initRealisticIcons();
 initSelectUI();
+syncCoinsUI();
 requestAnimationFrame(loop);
