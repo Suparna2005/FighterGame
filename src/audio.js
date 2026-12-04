@@ -464,6 +464,44 @@ const TRACKS = {
     ],
     bass: [130.8, 196, 130.8, 196, 174.6, 220, 196, 146.8],
     drums: [1, 3, 2, 3, 1, 1, 2, 3]
+  },
+
+  // Ben 10 Omnitrix Heroic Sci-Fi Rock
+  bellwood: {
+    title: 'Omnitrix Hero Theme',
+    bpm: 158,
+    leadType: 'sawtooth',
+    chords: [
+      [164.8, 196, 246.9],
+      [196, 246.9, 293.7]
+    ],
+    lead: [
+      329.6, 0, 493.9, 440, 392, 329.6, 392, 493.9,
+      659.3, 0, 587.3, 493.9, 440, 392, 329.6, 0,
+      392, 440, 493.9, 659.3, 784, 659.3, 587.3, 493.9,
+      440, 392, 329.6, 392, 493.9, 0, 329.6, 0
+    ],
+    bass: [82.4, 82.4, 123.5, 110, 98, 98, 146.8, 123.5],
+    drums: [1, 3, 2, 1, 1, 3, 2, 3]
+  },
+
+  // Ninja Hattori fast shinobi flute & taiko
+  ninja_rooftops: {
+    title: 'Iga Shinobi Theme',
+    bpm: 164,
+    leadType: 'triangle',
+    chords: [
+      [220, 261.6, 329.6],
+      [164.8, 196, 246.9]
+    ],
+    lead: [
+      440, 523.3, 659.3, 659.3, 784, 659.3, 523.3, 440,
+      493.9, 587.3, 659.3, 587.3, 493.9, 440, 329.6, 0,
+      659.3, 784, 880, 0, 784, 659.3, 587.3, 523.3,
+      440, 523.3, 659.3, 523.3, 440, 0, 329.6, 0
+    ],
+    bass: [110, 164.8, 110, 164.8, 82.4, 123.5, 110, 164.8],
+    drums: [1, 2, 1, 2, 1, 3, 2, 1]
   }
 };
 
@@ -476,7 +514,9 @@ export const TRACK_TITLES = {
   living_room: 'Classic Chase Ragtime',
   kasukabe: 'Kasukabe Action Theme',
   london_street: 'London Comedy Theme',
-  tokyo_park: 'Tokyo Gadget Theme'
+  tokyo_park: 'Tokyo Gadget Theme',
+  bellwood: 'Omnitrix Hero Theme',
+  ninja_rooftops: 'Iga Shinobi Theme'
 };
 
 export const sfx = new SoundFX();

@@ -566,5 +566,81 @@ export const CHARACTERS = [
     draw(ctx, state, t, st, vy) {
       drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor, st, vy);
     }
+  },
+  {
+    id: 'ben10',
+    name: 'Ben 10',
+    shortName: 'BEN 10',
+    world: 'Bellwood City',
+    homeStage: 'bellwood',
+    specialName: 'Omnitrix Energy Blast',
+    boostItem: 'Mr. Smoothy Cup',
+    quote: '"It\'s hero time!"',
+    avatarBg: '#22c55e',
+    spriteSrc: 'assets/chars/ben10.jpg',
+    sprite: loadChromaSprite('assets/chars/ben10.jpg'),
+    targetHeight: 164,
+    auraColor: '#4ade80',
+    stats: { speed: 6.5, jump: 15.8, power: 1.12, weight: 0.96 },
+    draw(ctx, state, t, st, vy) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor, st, vy);
+    }
+  },
+  {
+    id: 'hattori',
+    name: 'Ninja Hattori',
+    shortName: 'HATTORI',
+    world: 'Iga Ninja Rooftops',
+    homeStage: 'ninja_rooftops',
+    specialName: 'Shuriken Whirlwind',
+    boostItem: 'Ninja Rice Ball',
+    quote: '"Ding-ding! True ninja speed!"',
+    avatarBg: '#2563eb',
+    spriteSrc: 'assets/chars/hattori.jpg',
+    sprite: loadChromaSprite('assets/chars/hattori.jpg'),
+    targetHeight: 158,
+    auraColor: '#38bdf8',
+    stats: { speed: 7.2, jump: 16.6, power: 1.04, weight: 0.88 },
+    draw(ctx, state, t, st, vy) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor, st, vy);
+    }
+  },
+  {
+    id: 'perman',
+    name: 'Perman',
+    shortName: 'PERMAN',
+    world: 'Tokyo Park',
+    homeStage: 'tokyo_park',
+    specialName: 'Super Sonic Punch',
+    boostItem: 'Copy-Robot Badge',
+    quote: '"Perman to the rescue!"',
+    avatarBg: '#0ea5e9',
+    spriteSrc: 'assets/chars/perman.jpg',
+    sprite: loadChromaSprite('assets/chars/perman.jpg'),
+    targetHeight: 160,
+    auraColor: '#ef4444',
+    stats: { speed: 6.8, jump: 16.4, power: 1.1, weight: 0.94 },
+    draw(ctx, state, t, st, vy) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor, st, vy);
+    }
+  },
+  {
+    id: 'kris',
+    name: 'Kris (Roll No. 21)',
+    shortName: 'KRIS',
+    world: 'Dholakpur Palace',
+    homeStage: 'dholakpur_palace',
+    specialName: 'Flute Wave Smash',
+    boostItem: 'Magic Flute Tune',
+    quote: '"Coolness wins every battle!"',
+    avatarBg: '#f59e0b',
+    spriteSrc: 'assets/chars/kris.jpg',
+    sprite: loadChromaSprite('assets/chars/kris.jpg'),
+    targetHeight: 162,
+    auraColor: '#facc15',
+    stats: { speed: 6.4, jump: 15.9, power: 1.08, weight: 0.95 },
+    draw(ctx, state, t, st, vy) {
+      drawCharacterSprite(ctx, this.sprite, state, t, this.targetHeight, this.auraColor, st, vy);
+    }
   }
 ];

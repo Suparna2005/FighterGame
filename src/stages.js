@@ -217,5 +217,37 @@ export const STAGES = {
         ctx.fillRect(0, 0, w, h);
       }
     }
+  },
+
+  bellwood: {
+    id: 'bellwood',
+    name: 'Bellwood City',
+    subtitle: "Rustbucket RV & Mr. Smoothy Street",
+    groundY: 515,
+    img: loadStageImage('assets/stages/bellwood.jpg'),
+    render(ctx, w, h) {
+      if (this.img.complete && this.img.naturalWidth > 0) {
+        drawCoverImage(ctx, this.img, w, h);
+      } else {
+        ctx.fillStyle = '#dcfce7';
+        ctx.fillRect(0, 0, w, h);
+      }
+    }
+  },
+
+  ninja_rooftops: {
+    id: 'ninja_rooftops',
+    name: 'Iga Ninja Rooftops',
+    subtitle: "Edo Rooftops & Mount Fuji Horizon",
+    groundY: 515,
+    img: loadStageImage('assets/stages/ninja_rooftops.jpg'),
+    render(ctx, w, h) {
+      if (this.img.complete && this.img.naturalWidth > 0) {
+        drawCoverImage(ctx, this.img, w, h);
+      } else {
+        ctx.fillStyle = '#dbeafe';
+        ctx.fillRect(0, 0, w, h);
+      }
+    }
   }
 };
