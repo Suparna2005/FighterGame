@@ -1,6 +1,6 @@
 // Main Game Engine, FightKaro-inspired Commentary, Combo System, Touch & Pause Controls
 import { CHARACTERS } from './characters.js';
-import { STAGES } from './stages.js';
+import { STAGES, renderStageAtmosphere } from './stages.js';
 import { Fighter } from './fighter.js';
 import { sfx, TRACK_TITLES } from './audio.js';
 import { ICONS, setBtnContent } from './icons.js';
@@ -26,6 +26,7 @@ const controlsModal = document.getElementById('controls-modal');
 const controlsStrip = document.getElementById('controls-strip');
 
 const btnTouch = document.getElementById('btn-touch');
+const btnTheme = document.getElementById('btn-theme');
 const btnPause = document.getElementById('btn-pause');
 const btnSound = document.getElementById('btn-sound');
 const btnCloseControls = document.getElementById('btn-close-controls');
@@ -87,6 +88,9 @@ let hitstopFrames = 0;
 let shakeAmount = 0;
 let bannerTimeout = null;
 let touchEnabled = false;
+const THEME_MODES = ['day', 'dark', 'night'];
+let themeMode = localStorage.getItem('cartoonClashTheme') || 'day';
+if (!THEME_MODES.includes(themeMode)) themeMode = 'day';
 
 let f1 = null;
 let f2 = null;
@@ -402,6 +406,22 @@ function initRealisticIcons() {
     if (b) b.innerHTML = svg;
   });
 }
+
+function applyThemeMode() {
+  document.body.classList.remove('mode-dark', 'mode-night');
+  if (themeMode === 'dark') document.body.classList.add('mode-dark');
+  else if (themeMode === 'night') document.body.classList.add('mode-night');
+  localStorage.setItem('cartoonClashTheme', themeMode);
+  const iconKey = themeMode === 'day' ? 'sun' : themeMode === 'dark' ? 'moon' : 'night';
+  const label = themeMode === 'day' ? 'Day' : themeMode === 'dark' ? 'Dark' : 'Night';
+  setBtnContent(btnTheme, iconKey, label);
+}
+
+btnTheme.addEventListener('click', () => {
+  const nextIdx = (THEME_MODES.indexOf(themeMode) + 1) % THEME_MODES.length;
+  themeMode = THEME_MODES[nextIdx];
+  applyThemeMode();
+});
 
 btnTouch.addEventListener('click', () => {
   touchEnabled = !touchEnabled;
@@ -806,6 +826,7 @@ function loop(now) {
   }
 
   stage.render(ctx, canvas.width, canvas.height, t);
+  renderStageAtmosphere(ctx, canvas.width, canvas.height, t, themeMode);
 
   if (phase !== 'select' && phase !== 'landing' && f1 && f2) {
     if (phase === 'fighting') {
@@ -920,6 +941,7 @@ function loop(now) {
 }
 
 initRealisticIcons();
+applyThemeMode();
 initSelectUI();
 syncCoinsUI();
 requestAnimationFrame(loop);

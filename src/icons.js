@@ -102,6 +102,20 @@ export const ICONS = {
   bolt: `<svg class="ui-icon" viewBox="0 0 24 24" fill="none">
     <defs><linearGradient id="gBolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#f97316"/></linearGradient></defs>
     <path d="M13 2L4.5 13.5h6L9.5 22l10-12h-6L13 2z" fill="url(#gBolt)" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>
+  </svg>`,
+
+  sun: `<svg class="ui-icon" viewBox="0 0 24 24" fill="none">
+    <circle cx="12" cy="12" r="4.5" fill="#facc15" stroke="#fde047" stroke-width="1.4"/>
+    <path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>`,
+
+  moon: `<svg class="ui-icon" viewBox="0 0 24 24" fill="none">
+    <path d="M20.2 14.5A8.5 8.5 0 019.5 3.8a8.5 8.5 0 1010.7 10.7z" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.4" stroke-linejoin="round"/>
+  </svg>`,
+
+  night: `<svg class="ui-icon" viewBox="0 0 24 24" fill="none">
+    <path d="M19 14.5A7.5 7.5 0 019.5 5a7.5 7.5 0 109.5 9.5z" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M18 4l.6 1.4L20 6l-1.4.6L18 8l-.6-1.4L16 6l1.4-.6L18 4z" fill="#fde047"/>
   </svg>`
 };
 

@@ -26,6 +26,55 @@ function drawCoverImage(ctx, img, w, h) {
   ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
 }
 
+export function renderStageAtmosphere(ctx, w, h, t, themeMode) {
+  if (themeMode === 'dark') {
+    ctx.fillStyle = 'rgba(6, 8, 18, 0.36)';
+    ctx.fillRect(0, 0, w, h);
+    return;
+  }
+  if (themeMode !== 'night') return;
+
+  // Deep midnight-blue night overlay
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, 'rgba(4, 10, 36, 0.62)');
+  grad.addColorStop(0.65, 'rgba(8, 16, 48, 0.48)');
+  grad.addColorStop(1, 'rgba(4, 8, 24, 0.55)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Twinkling stars
+  for (let i = 0; i < 28; i++) {
+    const sx = (i * 137 + 40) % w;
+    const sy = 24 + ((i * 73) % 210);
+    const alpha = 0.35 + 0.55 * Math.abs(Math.sin(t * 2.2 + i));
+    ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(sx, sy, (i % 3 === 0 ? 2 : 1.3), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Glowing Moon
+  ctx.save();
+  ctx.shadowColor = '#bae6fd';
+  ctx.shadowBlur = 24;
+  ctx.fillStyle = '#e0f2fe';
+  ctx.beginPath();
+  ctx.arc(960, 88, 30, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Floating Fireflies
+  for (let f = 0; f < 10; f++) {
+    const fx = (f * 115 + Math.sin(t * 1.4 + f) * 35) % w;
+    const fy = 330 + (f * 23) % 170 + Math.cos(t * 2 + f) * 12;
+    const glow = 0.4 + 0.6 * Math.abs(Math.sin(t * 4 + f * 1.7));
+    ctx.fillStyle = `rgba(253, 224, 71, ${glow.toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(fx, fy, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 export const STAGES = {
   dholakpur_palace: {
     id: 'dholakpur_palace',

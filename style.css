@@ -1115,3 +1115,34 @@ kbd {
   color: #fde047;
   box-shadow: 0 0 14px rgba(250, 204, 21, 0.4);
 }
+
+/* Dark & Night Visual Modes */
+body.mode-dark {
+  background: radial-gradient(circle at 50% 0%, #090b12 0%, #020306 80%);
+}
+
+body.mode-dark #top-bar {
+  background: rgba(5, 7, 14, 0.94);
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+body.mode-dark #select-screen,
+body.mode-dark #landing-screen {
+  background: radial-gradient(circle at center, rgba(8, 10, 18, 0.96) 0%, rgba(2, 3, 6, 0.99) 100%);
+}
+
+body.mode-night {
+  background: radial-gradient(circle at 50% 0%, #0b193d 0%, #030714 80%);
+}
+
+body.mode-night #top-bar {
+  background: rgba(6, 13, 36, 0.92);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+body.mode-night #select-screen,
+body.mode-night #landing-screen {
+  background:
+    radial-gradient(circle at 80% 18%, rgba(56, 189, 248, 0.16), transparent 45%),
+    linear-gradient(180deg, rgba(4, 9, 28, 0.94) 0%, rgba(2, 5, 16, 0.98) 100%);
+}
