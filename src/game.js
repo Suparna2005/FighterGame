@@ -1,3 +1,4 @@
+
 // Main Game Engine, FightKaro-inspired Commentary, Combo System, Touch & Pause Controls
 import { CHARACTERS } from './characters.js';
 import { STAGES, renderStageAtmosphere } from './stages.js';
@@ -485,7 +486,7 @@ sfx.playMusic('menu');
 const unlockLandingAudio = () => {
   const ctx = sfx.ensureCtx();
   if (ctx && ctx.state === 'suspended') {
-    ctx.resume().catch(() => {});
+    ctx.resume().catch(() => { });
   }
   if (!sfx.currentTrack && (phase === 'landing' || phase === 'select')) {
     sfx.playMusic('menu');
