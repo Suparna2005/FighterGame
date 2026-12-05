@@ -187,7 +187,7 @@ window.addEventListener('keydown', (e) => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
     e.preventDefault();
   }
-  if (code === 'Escape' && (phase === 'fighting' || phase === 'paused')) {
+  if ((code === 'Escape' || code === 'KeyP') && (phase === 'fighting' || phase === 'paused')) {
     togglePause();
     return;
   }
