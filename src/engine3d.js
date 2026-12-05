@@ -1,29 +1,5 @@
-// 3D Fighting Game Renderer using Three.js (Cel-Shaded Cartoon Characters, 3D Stages, Lighting & Camera)
+// 3D Arena & Real Cartoon Character 3D Renderer (Three.js 3D Stage, Lighting, Camera + Articulated Real Cartoon Sprites)
 import * as THREE from './vendor/three.module.js';
-
-// Per-character 3D appearance presets
-const CHAR_3D_LOOKS = {
-  bheem:       { skin: 0xf4b284, shirt: 0xf4b284, pants: 0xf97316, hair: 0x1e1b18, shoes: 0xf4b284, scale: 1.0,  type: 'human', tilak: true },
-  kalia:       { skin: 0xb87646, shirt: 0xb87646, pants: 0xdc2626, hair: 0x111827, shoes: 0xb87646, scale: 1.15, bulk: 1.28, type: 'human', tuft: true },
-  motu:        { skin: 0xf4bc93, shirt: 0xef4444, vest: 0x1e293b, pants: 0xf8fafc, hair: 0x111827, shoes: 0x78350f, scale: 1.08, bulk: 1.25, type: 'human', mustache: true },
-  oggy:        { skin: 0x38bdf8, shirt: 0x38bdf8, belly: 0xf8fafc, pants: 0x38bdf8, hair: 0x38bdf8, shoes: 0xf8fafc, scale: 1.06, type: 'cat', redNose: true },
-  tom:         { skin: 0x64748b, shirt: 0x64748b, belly: 0xe2e8f0, pants: 0x64748b, hair: 0x64748b, shoes: 0xf8fafc, scale: 1.05, type: 'cat' },
-  shinchan:    { skin: 0xfde0c2, shirt: 0xef4444, pants: 0xfacc15, hair: 0x0f172a, shoes: 0xfacc15, scale: 0.85, type: 'human', thickBrows: true },
-  dholu_bholu: { skin: 0xf4b284, shirt: 0xf97316, pants: 0x1e293b, hair: 0x111827, shoes: 0xf4b284, scale: 0.96, bulk: 1.14, type: 'human', twin: true },
-  mr_bean:     { skin: 0xfcd3b2, shirt: 0x7c5130, tie: 0xdc2626, pants: 0x1f2937, hair: 0x1e1b18, shoes: 0x111827, scale: 1.08, type: 'human', teddy: true },
-  doraemon:    { skin: 0x0284c7, shirt: 0x0284c7, belly: 0xffffff, pants: 0x0284c7, hair: 0x0284c7, shoes: 0xffffff, scale: 0.96, bulk: 1.2, type: 'doraemon' },
-  patlu:       { skin: 0xf4bc93, shirt: 0xeab308, pants: 0x2563eb, hair: 0xf4bc93, shoes: 0x78350f, scale: 1.08, bulk: 0.82, type: 'human', glasses: true },
-  chutki:      { skin: 0xf5be93, shirt: 0xec4899, pants: 0xf97316, hair: 0x111827, shoes: 0x9a3412, scale: 0.94, type: 'human', pigtails: true },
-  jerry:       { skin: 0x92400e, shirt: 0x92400e, belly: 0xfde68a, pants: 0x92400e, hair: 0x92400e, shoes: 0x92400e, scale: 0.78, type: 'mouse', mallet: true },
-  ben10:       { skin: 0xf6c39b, shirt: 0xf8fafc, pants: 0x16a34a, hair: 0x451a03, shoes: 0x111827, scale: 0.98, type: 'human', omnitrix: true },
-  hattori:     { skin: 0xf6c39b, shirt: 0x1d4ed8, pants: 0x1d4ed8, hair: 0x1e3a8a, shoes: 0x111827, scale: 0.92, type: 'human', ninja: true },
-  perman:      { skin: 0xf6c39b, shirt: 0x0284c7, pants: 0x0284c7, hair: 0xdc2626, shoes: 0xdc2626, scale: 0.96, type: 'human', cape: true },
-  kris:        { skin: 0x38bdf8, shirt: 0x38bdf8, pants: 0xf59e0b, hair: 0x111827, shoes: 0xf59e0b, scale: 0.98, type: 'human', feather: true }
-};
-
-function toonMat(color, opts = {}) {
-  return new THREE.MeshToonMaterial({ color, ...opts });
-}
 
 export class Arena3D {
   constructor(container) {
@@ -45,11 +21,11 @@ export class Arena3D {
     this.renderer.domElement.style.height = '100%';
     this.renderer.domElement.style.display = 'block';
 
-    // Insert 3D canvas behind HUD overlays
     container.insertBefore(this.renderer.domElement, container.firstChild);
 
     this.textureLoader = new THREE.TextureLoader();
     this.stageTextures = {};
+    this.charTextures = {};
     this.currentStageId = null;
 
     this.setupLights();
@@ -61,7 +37,7 @@ export class Arena3D {
   }
 
   setupLights() {
-    this.hemiLight = new THREE.HemisphereLight(0xfffbeb, 0x1e293b, 1.05);
+    this.hemiLight = new THREE.HemisphereLight(0xfffbeb, 0x1e293b, 1.1);
     this.scene.add(this.hemiLight);
 
     this.mainLight = new THREE.DirectionalLight(0xfff7ed, 1.45);
@@ -104,11 +80,11 @@ export class Arena3D {
     this.backdropMesh.position.set(0, 5.8, -5.2);
     this.scene.add(this.backdropMesh);
 
-    // 3D Side Pillars (cast shadows onto arena floor)
+    // 3D Side Pillars
     const pillarGeo = new THREE.CylinderGeometry(0.32, 0.38, 5.2, 14);
-    const pillarMat = toonMat(0x92400e);
+    const pillarMat = new THREE.MeshToonMaterial({ color: 0x92400e });
     const capGeo = new THREE.SphereGeometry(0.45, 14, 12);
-    const capMat = toonMat(0xfacc15);
+    const capMat = new THREE.MeshToonMaterial({ color: 0xfacc15 });
 
     [-10.2, 10.2].forEach((px) => {
       const p = new THREE.Mesh(pillarGeo, pillarMat);
@@ -121,7 +97,7 @@ export class Arena3D {
       this.scene.add(cap);
     });
 
-    // Night Sky Starfield + Glowing 3D Moon (hidden in Day/Dark)
+    // Night Sky Starfield + Glowing 3D Moon
     const starGeo = new THREE.BufferGeometry();
     const starPts = [];
     for (let i = 0; i < 160; i++) {
@@ -177,7 +153,7 @@ export class Arena3D {
       this.starsMesh.visible = false;
       this.moonMesh.visible = false;
     } else {
-      this.hemiLight.intensity = 1.08;
+      this.hemiLight.intensity = 1.1;
       this.hemiLight.color.setHex(0xfffbeb);
       this.mainLight.intensity = 1.45;
       this.mainLight.color.setHex(0xfff7ed);
@@ -188,244 +164,92 @@ export class Arena3D {
     }
   }
 
-  createFighterRig(charDef) {
-    const look = CHAR_3D_LOOKS[charDef.id] || CHAR_3D_LOOKS.bheem;
-    const bulk = look.bulk || 1.0;
+  getCharTextures(charDef) {
+    if (this.charTextures[charDef.id]) return this.charTextures[charDef.id];
+    if (!charDef.sprite || !charDef.sprite.ready || !charDef.sprite.canvas) return null;
 
+    const src = charDef.sprite.canvas;
+    const w = src.width;
+    const h = src.height;
+    const splitY = Math.round(h * 0.56);
+
+    // Lower body texture (legs & feet)
+    const lowerC = document.createElement('canvas');
+    lowerC.width = w;
+    lowerC.height = h - splitY;
+    lowerC.getContext('2d').drawImage(src, 0, splitY, w, h - splitY, 0, 0, w, h - splitY);
+    const lowerTex = new THREE.CanvasTexture(lowerC);
+    lowerTex.colorSpace = THREE.SRGBColorSpace;
+
+    // Upper body texture (torso, arms & head)
+    const upperH = splitY + Math.round(h * 0.05);
+    const upperC = document.createElement('canvas');
+    upperC.width = w;
+    upperC.height = upperH;
+    upperC.getContext('2d').drawImage(src, 0, 0, w, upperH, 0, 0, w, upperH);
+    const upperTex = new THREE.CanvasTexture(upperC);
+    upperTex.colorSpace = THREE.SRGBColorSpace;
+
+    const entry = { lowerTex, upperTex, aspect: w / h };
+    this.charTextures[charDef.id] = entry;
+    return entry;
+  }
+
+  createFighterRig(charDef) {
     const root = new THREE.Group();
     const bodyGroup = new THREE.Group();
-    bodyGroup.scale.set(look.scale, look.scale, look.scale);
     root.add(bodyGroup);
 
-    // Hips / Pelvis
-    const hips = new THREE.Group();
-    hips.position.y = 1.05;
-    bodyGroup.add(hips);
+    const drawH = (charDef.targetHeight || 165) / 52;
+    const lowerH = drawH * 0.44;
+    const upperH = drawH * 0.61;
 
-    // Torso
-    const torsoGroup = new THREE.Group();
-    hips.add(torsoGroup);
-
-    const torsoGeo =
-      look.type === 'doraemon'
-        ? new THREE.SphereGeometry(0.56, 18, 16)
-        : new THREE.CylinderGeometry(0.36 * bulk, 0.34 * bulk, 0.9, 14);
-    const torsoMesh = new THREE.Mesh(torsoGeo, toonMat(look.shirt));
-    torsoMesh.position.y = 0.45;
-    torsoMesh.castShadow = true;
-    torsoGroup.add(torsoMesh);
-
-    // Vest / Belly / Tie details
-    if (look.belly !== undefined) {
-      const bellyMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(0.32 * bulk, 14, 12),
-        toonMat(look.belly)
-      );
-      bellyMesh.position.set(0, 0.42, 0.2);
-      torsoGroup.add(bellyMesh);
-    }
-    if (look.vest) {
-      const vestMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.38 * bulk, 0.36 * bulk, 0.56, 14),
-        toonMat(look.vest)
-      );
-      vestMesh.position.y = 0.56;
-      torsoGroup.add(vestMesh);
-    }
-    if (look.tie) {
-      const tie = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.46, 0.08), toonMat(look.tie));
-      tie.position.set(0, 0.52, 0.35);
-      torsoGroup.add(tie);
-    }
-
-    // Dhoti / Shorts / Waistband
-    const waist = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.37 * bulk, 0.4 * bulk, 0.34, 14),
-      toonMat(look.pants)
-    );
-    waist.position.y = 0.06;
-    waist.castShadow = true;
-    torsoGroup.add(waist);
-
-    // Head Group
-    const headGroup = new THREE.Group();
-    headGroup.position.y = 1.02;
-    torsoGroup.add(headGroup);
-
-    const headRadius = look.type === 'doraemon' ? 0.54 : 0.38;
-    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(headRadius, 18, 16), toonMat(look.skin));
-    headMesh.position.y = 0.32;
-    headMesh.castShadow = true;
-    headGroup.add(headMesh);
-
-    // Hair Cap
-    if (look.type === 'human') {
-      const hair = new THREE.Mesh(
-        new THREE.SphereGeometry(headRadius * 1.03, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56),
-        toonMat(look.hair)
-      );
-      hair.position.y = 0.34;
-      headGroup.add(hair);
-    }
-
-    // Eyes
-    [-0.13, 0.13].forEach((ex) => {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), toonMat(0xffffff));
-      eye.position.set(ex, 0.36, headRadius * 0.88);
-      headGroup.add(eye);
-      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), toonMat(0x111111));
-      pupil.position.set(ex, 0.36, headRadius * 0.98);
-      headGroup.add(pupil);
+    const lowerMat = new THREE.MeshBasicMaterial({
+      transparent: true,
+      alphaTest: 0.2,
+      side: THREE.DoubleSide
+    });
+    const upperMat = new THREE.MeshBasicMaterial({
+      transparent: true,
+      alphaTest: 0.2,
+      side: THREE.DoubleSide
     });
 
-    // Signature Head Accessories
-    if (look.tilak) {
-      const tilak = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 0.05), toonMat(0xef4444));
-      tilak.position.set(0, 0.48, headRadius * 0.94);
-      headGroup.add(tilak);
-    }
-    if (look.redNose || look.type === 'doraemon') {
-      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), toonMat(0xef4444));
-      nose.position.set(0, 0.28, headRadius * 0.98);
-      headGroup.add(nose);
-    }
-    if (look.type === 'cat' || look.type === 'mouse') {
-      const earR = look.type === 'mouse' ? 0.19 : 0.12;
-      [-0.26, 0.26].forEach((ex) => {
-        const ear = new THREE.Mesh(
-          look.type === 'mouse'
-            ? new THREE.SphereGeometry(earR, 12, 10)
-            : new THREE.ConeGeometry(earR, 0.28, 10),
-          toonMat(look.skin)
-        );
-        ear.position.set(ex, 0.72, 0);
-        headGroup.add(ear);
-      });
-    }
-    if (look.glasses) {
-      [-0.14, 0.14].forEach((ex) => {
-        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.02, 8, 16), toonMat(0x111111));
-        rim.position.set(ex, 0.36, headRadius * 0.96);
-        headGroup.add(rim);
-      });
-    }
-    if (look.mustache) {
-      const stache = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.07, 0.08), toonMat(0x111111));
-      stache.position.set(0, 0.2, headRadius * 0.95);
-      headGroup.add(stache);
-    }
-    if (look.thickBrows) {
-      [-0.13, 0.13].forEach((ex) => {
-        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.055, 0.06), toonMat(0x111111));
-        brow.position.set(ex, 0.48, headRadius * 0.95);
-        headGroup.add(brow);
-      });
-    }
-    if (look.feather) {
-      const feather = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.34, 8), toonMat(0x22c55e));
-      feather.position.set(0.1, 0.78, 0);
-      feather.rotation.z = -0.35;
-      headGroup.add(feather);
-    }
-    if (look.pigtails) {
-      [-0.38, 0.38].forEach((px) => {
-        const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.04, 0.42, 8), toonMat(look.hair));
-        tail.position.set(px, 0.25, -0.05);
-        headGroup.add(tail);
-      });
-    }
+    const lowerMesh = new THREE.Mesh(new THREE.PlaneGeometry(drawH, lowerH), lowerMat);
+    lowerMesh.position.y = lowerH * 0.5;
+    lowerMesh.castShadow = true;
 
-    // Arms
-    const makeArm = (side) => {
-      const pivot = new THREE.Group();
-      pivot.position.set(side * (0.44 * bulk), 0.78, 0);
-      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.095, 0.68, 10), toonMat(look.skin));
-      arm.position.y = -0.3;
-      arm.castShadow = true;
-      pivot.add(arm);
+    const upperPivot = new THREE.Group();
+    upperPivot.position.y = lowerH;
+    const upperMesh = new THREE.Mesh(new THREE.PlaneGeometry(drawH, upperH), upperMat);
+    upperMesh.position.y = upperH * 0.46;
+    upperMesh.castShadow = true;
+    upperPivot.add(upperMesh);
 
-      const fist = new THREE.Mesh(new THREE.SphereGeometry(0.135, 12, 10), toonMat(look.skin));
-      fist.position.y = -0.68;
-      fist.castShadow = true;
-      pivot.add(fist);
+    bodyGroup.add(lowerMesh);
+    bodyGroup.add(upperPivot);
 
-      // Character Props on Hands
-      if (side === 1 && look.omnitrix) {
-        const watch = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.125, 0.125, 0.12, 12),
-          new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x16a34a })
-        );
-        watch.position.y = -0.52;
-        pivot.add(watch);
-      }
-      if (side === -1 && look.teddy) {
-        const teddy = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), toonMat(0x78350f));
-        teddy.position.set(0, -0.72, 0.14);
-        pivot.add(teddy);
-      }
-      if (side === 1 && look.mallet) {
-        const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.75, 8), toonMat(0x92400e));
-        handle.rotation.x = Math.PI / 2;
-        handle.position.set(0, -0.68, 0.3);
-        pivot.add(handle);
-        const head = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.34, 10), toonMat(0xb45309));
-        head.rotation.z = Math.PI / 2;
-        head.position.set(0, -0.68, 0.65);
-        pivot.add(head);
-      }
+    // 3D Ground Shadow Disc
+    const shadowDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(0.85, 20),
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.36 })
+    );
+    shadowDisc.rotation.x = -Math.PI / 2;
+    shadowDisc.position.y = 0.02;
+    root.add(shadowDisc);
 
-      torsoGroup.add(pivot);
-      return pivot;
-    };
-
-    const leftArm = makeArm(-1);
-    const rightArm = makeArm(1);
-
-    // Legs
-    const makeLeg = (side) => {
-      const pivot = new THREE.Group();
-      pivot.position.set(side * 0.2 * bulk, 0, 0);
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.11, 0.88, 10), toonMat(look.pants));
-      leg.position.y = -0.44;
-      leg.castShadow = true;
-      pivot.add(leg);
-
-      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.36), toonMat(look.shoes));
-      foot.position.set(0, -0.92, 0.08);
-      foot.castShadow = true;
-      pivot.add(foot);
-      hips.add(pivot);
-      return pivot;
-    };
-
-    const leftLeg = makeLeg(-1);
-    const rightLeg = makeLeg(1);
-
-    // Cape or Tail
-    let cape = null;
-    if (look.cape) {
-      cape = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.9, 0.05), toonMat(0xdc2626));
-      cape.position.set(0, 0.38, -0.35);
-      torsoGroup.add(cape);
-    } else if (look.type === 'cat' || look.type === 'mouse') {
-      cape = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.85, 8), toonMat(look.skin));
-      cape.position.set(0, 0.25, -0.45);
-      cape.rotation.x = -0.8;
-      torsoGroup.add(cape);
-    }
-
-    // 3D Block Shield Hemisphere
+    // 3D Block Shield
     const shield = new THREE.Mesh(
-      new THREE.SphereGeometry(1.15, 16, 14),
+      new THREE.SphereGeometry(1.35, 16, 14),
       new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28, wireframe: true })
     );
-    shield.position.y = 1.25;
+    shield.position.y = drawH * 0.5;
     shield.visible = false;
     root.add(shield);
 
     // 3D Power Boost Ring
     const boostRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.95, 0.06, 8, 24),
+      new THREE.TorusGeometry(1.05, 0.07, 8, 24),
       new THREE.MeshBasicMaterial({ color: 0xf97316 })
     );
     boostRing.rotation.x = Math.PI / 2;
@@ -434,7 +258,20 @@ export class Arena3D {
     root.add(boostRing);
 
     this.scene.add(root);
-    return { root, bodyGroup, hips, torsoGroup, headGroup, leftArm, rightArm, leftLeg, rightLeg, cape, shield, boostRing };
+    return {
+      root,
+      bodyGroup,
+      lowerMesh,
+      upperPivot,
+      upperMesh,
+      lowerMat,
+      upperMat,
+      shield,
+      boostRing,
+      shadowDisc,
+      drawH,
+      texApplied: false
+    };
   }
 
   syncFighter(fighter, t) {
@@ -443,93 +280,100 @@ export class Arena3D {
     }
     const rig = this.rigs.get(fighter.id);
 
-    // Map 2D arena coords (x: 55..1045, y: groundY..up) -> 3D world coords
+    // Apply real cartoon sprite textures once chroma-keyed canvas is ready
+    if (!rig.texApplied) {
+      const texData = this.getCharTextures(fighter.char);
+      if (texData) {
+        rig.lowerMat.map = texData.lowerTex;
+        rig.upperMat.map = texData.upperTex;
+        rig.lowerMat.needsUpdate = true;
+        rig.upperMat.needsUpdate = true;
+        const w = rig.drawH * texData.aspect;
+        rig.lowerMesh.scale.x = w / rig.drawH;
+        rig.upperMesh.scale.x = w / rig.drawH;
+        rig.texApplied = true;
+      }
+    }
+
     const wx = (fighter.x - 550) / 56;
     const wy = (fighter.groundY - fighter.y) / 56;
-
     rig.root.position.set(wx, wy, 0);
-    // 3/4 fighting-game camera angle so 3D faces & limbs read clearly
-    rig.root.rotation.y = fighter.facing === 1 ? Math.PI * 0.42 : -Math.PI * 0.42;
 
-    // Reset pose
-    rig.bodyGroup.rotation.set(0, 0, 0);
+    // Face left/right with subtle 3D depth angle
+    const faceSign = fighter.facing;
+    rig.bodyGroup.scale.set(faceSign, 1, 1);
+    rig.bodyGroup.rotation.set(0, faceSign * 0.14, 0);
     rig.bodyGroup.position.set(0, 0, 0);
-    rig.hips.position.y = 1.05;
-    rig.torsoGroup.rotation.set(0, 0, 0);
-    rig.leftArm.rotation.set(-0.35, 0, 0.2);
-    rig.rightArm.rotation.set(-0.55, 0, -0.2);
-    rig.leftLeg.rotation.set(0, 0, 0);
-    rig.rightLeg.rotation.set(0, 0, 0);
+    rig.lowerMesh.rotation.set(0, 0, 0);
+    rig.upperPivot.rotation.set(0, 0, 0);
+    rig.upperPivot.position.set(0, rig.drawH * 0.44, 0);
 
     const st = fighter.state;
     const p = fighter.stateTimer;
 
     if (st === 'idle') {
-      const bob = Math.sin(t * 5) * 0.04;
-      rig.hips.position.y = 1.05 + bob;
-      rig.leftArm.rotation.x = -0.6 + Math.sin(t * 5) * 0.08;
-      rig.rightArm.rotation.x = -0.8 - Math.sin(t * 5) * 0.08;
+      const breath = Math.sin(t * 4.5);
+      rig.upperPivot.position.y += breath * 0.03;
+      rig.bodyGroup.scale.y = 1 + breath * 0.025;
     } else if (st === 'walk') {
-      const swing = Math.sin(t * 14);
-      rig.leftLeg.rotation.x = swing * 0.65;
-      rig.rightLeg.rotation.x = -swing * 0.65;
-      rig.leftArm.rotation.x = -0.4 - swing * 0.55;
-      rig.rightArm.rotation.x = -0.4 + swing * 0.55;
-      rig.hips.position.y = 1.05 + Math.abs(Math.cos(t * 14)) * 0.08;
+      const stride = Math.sin(t * 15);
+      const bounce = Math.abs(Math.cos(t * 15));
+      rig.bodyGroup.position.y = bounce * 0.12;
+      rig.lowerMesh.rotation.z = stride * 0.1;
+      rig.upperPivot.rotation.z = -0.08 + stride * 0.05;
+      rig.upperPivot.rotation.y = faceSign * 0.18;
     } else if (st === 'jump') {
-      rig.leftLeg.rotation.x = 0.45;
-      rig.rightLeg.rotation.x = -0.35;
-      rig.leftArm.rotation.x = -1.2;
-      rig.rightArm.rotation.x = -1.2;
+      rig.bodyGroup.scale.y = 1.08;
+      rig.upperPivot.rotation.z = fighter.vy < 0 ? 0.08 : -0.08;
     } else if (st === 'block' || st === 'crouch') {
-      rig.hips.position.y = 0.82;
-      rig.leftArm.rotation.set(-1.35, 0.4, 0.3);
-      rig.rightArm.rotation.set(-1.35, -0.4, -0.3);
+      rig.bodyGroup.scale.y = 0.84;
+      rig.upperPivot.rotation.z = -0.1;
     } else if (st === 'light') {
       const curve = Math.sin(Math.min(1, p / 14) * Math.PI);
-      rig.torsoGroup.rotation.y = -0.45 * curve;
-      rig.rightArm.rotation.x = -1.55 * curve;
-      rig.bodyGroup.position.z = 0.35 * curve;
+      rig.upperPivot.position.x = 0.35 * curve;
+      rig.upperPivot.rotation.z = -0.22 * curve;
+      rig.upperPivot.rotation.y = faceSign * 0.35 * curve;
+      rig.bodyGroup.position.z = 0.25 * curve;
     } else if (st === 'heavy') {
       const curve = Math.sin(Math.min(1, p / 22) * Math.PI);
-      rig.torsoGroup.rotation.x = -0.25 * curve;
-      rig.rightLeg.rotation.x = -1.45 * curve;
-      rig.leftArm.rotation.x = -1.1;
-      rig.bodyGroup.position.z = 0.45 * curve;
+      rig.upperPivot.position.x = 0.48 * curve;
+      rig.upperPivot.rotation.z = -0.3 * curve;
+      rig.upperPivot.rotation.y = faceSign * 0.45 * curve;
+      rig.bodyGroup.position.z = 0.35 * curve;
     } else if (st === 'sweep') {
       const curve = Math.sin(Math.min(1, p / 22) * Math.PI);
-      rig.hips.position.y = 0.62;
-      rig.torsoGroup.rotation.x = 0.45 * curve;
-      rig.rightLeg.rotation.x = -1.3 * curve;
-      rig.bodyGroup.rotation.y = curve * Math.PI * 1.4;
+      rig.bodyGroup.scale.y = 0.78;
+      rig.lowerMesh.rotation.z = -0.38 * curve;
+      rig.upperPivot.rotation.z = 0.25 * curve;
+      rig.bodyGroup.rotation.y = faceSign * curve * Math.PI * 1.2;
     } else if (st === 'grab') {
       const curve = Math.sin(Math.min(1, p / 22) * Math.PI);
-      rig.leftArm.rotation.x = -1.5 * curve;
-      rig.rightArm.rotation.x = -1.5 * curve;
-      rig.bodyGroup.position.z = 0.4 * curve;
+      rig.upperPivot.position.x = 0.42 * curve;
+      rig.upperPivot.rotation.z = -0.2 * curve;
+      rig.bodyGroup.position.z = 0.3 * curve;
     } else if (st === 'special') {
       const curve = Math.sin(Math.min(1, p / 30) * Math.PI);
-      rig.hips.position.y = 1.2 + curve * 0.45;
-      rig.rightArm.rotation.x = -1.65;
-      rig.leftArm.rotation.x = -1.65;
-      rig.bodyGroup.position.z = 0.65 * curve;
+      rig.bodyGroup.position.y = 0.25 * curve;
+      rig.upperPivot.position.x = 0.6 * curve;
+      rig.upperPivot.rotation.z = -0.28 * curve;
+      rig.bodyGroup.scale.set(faceSign * (1 + 0.14 * curve), 1 + 0.08 * curve, 1);
+      rig.bodyGroup.position.z = 0.45 * curve;
     } else if (st === 'hit') {
       const recoil = 1 - Math.min(1, p / 18);
-      rig.torsoGroup.rotation.x = -0.55 * recoil;
-      rig.bodyGroup.position.z = -0.25 * recoil;
+      rig.upperPivot.position.x = -0.28 * recoil;
+      rig.upperPivot.rotation.z = 0.32 * recoil;
+      rig.bodyGroup.position.z = -0.2 * recoil;
     } else if (st === 'ko') {
-      const fall = Math.min(1, p / 18);
-      rig.bodyGroup.rotation.x = -Math.PI * 0.48 * fall;
+      const fall = Math.min(1, p / 20);
+      rig.bodyGroup.rotation.z = (Math.PI / 2) * fall;
       rig.bodyGroup.position.y = 0.35 * fall;
     } else if (st === 'victory') {
-      rig.hips.position.y = 1.05 + Math.abs(Math.sin(t * 7)) * 0.32;
-      rig.leftArm.rotation.x = -2.6;
-      rig.rightArm.rotation.x = -2.6;
+      rig.bodyGroup.position.y = Math.abs(Math.sin(t * 7)) * 0.35;
     }
 
-    if (rig.cape) {
-      rig.cape.rotation.x = -0.35 - Math.abs(fighter.vx) * 0.08 + Math.sin(t * 8) * 0.08;
-    }
+    rig.shadowDisc.position.y = -wy + 0.02;
+    const sScale = Math.max(0.45, 1 - wy / 5);
+    rig.shadowDisc.scale.setScalar(sScale);
 
     rig.shield.visible = st === 'block';
     rig.boostRing.visible = fighter.boostTimer > 0;
@@ -597,7 +441,6 @@ export class Arena3D {
   }
 
   render(f1, f2, shakeAmount, t) {
-    // Update 3D hit sparks
     for (let i = this.sparks.length - 1; i >= 0; i--) {
       const s = this.sparks[i];
       s.mesh.position.x += s.vx;
@@ -612,7 +455,6 @@ export class Arena3D {
       }
     }
 
-    // Dynamic 3D Fighting Camera
     let targetX = 0;
     let targetZ = 13.5;
     if (f1 && f2) {
