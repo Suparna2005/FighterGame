@@ -270,6 +270,7 @@ function initSelectUI() {
       <div class="tile-name">${char.name}</div>
     `;
     tile.addEventListener('click', () => {
+      sfx.uiClick();
       if (activePickSlot === 1) {
         p1CharIdx = idx;
         activePickSlot = 2;
@@ -432,6 +433,7 @@ function applyThemeMode() {
 }
 
 btnTheme.addEventListener('click', () => {
+  sfx.uiClick();
   const nextIdx = (THEME_MODES.indexOf(themeMode) + 1) % THEME_MODES.length;
   themeMode = THEME_MODES[nextIdx];
   applyThemeMode();
