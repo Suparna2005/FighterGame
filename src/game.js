@@ -215,6 +215,11 @@ window.addEventListener('keydown', (e) => {
   if (code === 'Enter') {
     if (phase === 'landing') { btnEnterGame.click(); return; }
     if (phase === 'select') { startMatch(false); return; }
+    if (phase === 'matchOver') {
+      if (!btnNextLadder.classList.contains('hidden')) btnNextLadder.click();
+      else btnRematch.click();
+      return;
+    }
   }
   if (code === 'KeyR' && phase === 'select') {
     btnRandom.click();
