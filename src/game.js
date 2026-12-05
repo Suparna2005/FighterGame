@@ -545,6 +545,7 @@ btnHudBoost.addEventListener('click', () => {
 });
 
 btnRandom.addEventListener('click', () => {
+  sfx.uiClick();
   p1CharIdx = Math.floor(Math.random() * CHARACTERS.length);
   do {
     p2CharIdx = Math.floor(Math.random() * CHARACTERS.length);
