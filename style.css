@@ -1146,3 +1146,21 @@ body.mode-night #landing-screen {
     radial-gradient(circle at 80% 18%, rgba(56, 189, 248, 0.16), transparent 45%),
     linear-gradient(180deg, rgba(4, 9, 28, 0.94) 0%, rgba(2, 5, 16, 0.98) 100%);
 }
+
+/* Accessibility Focus & Landing Entrance */
+button:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#landing-screen .landing-title,
+#landing-screen .landing-cast,
+#landing-screen .landing-actions {
+  animation: fadeSlideUp 0.45s ease-out;
+}
