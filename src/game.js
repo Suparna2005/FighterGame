@@ -407,6 +407,7 @@ function refreshSelectUI() {
 
 document.querySelectorAll('[data-mode]').forEach((btn) => {
   btn.addEventListener('click', () => {
+    sfx.uiClick();
     gameMode = btn.dataset.mode;
     document.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('active', b === btn));
     refreshSelectUI();
@@ -415,6 +416,7 @@ document.querySelectorAll('[data-mode]').forEach((btn) => {
 
 document.querySelectorAll('[data-diff]').forEach((btn) => {
   btn.addEventListener('click', () => {
+    sfx.uiClick();
     cpuDifficulty = btn.dataset.diff;
     document.querySelectorAll('[data-diff]').forEach((b) => b.classList.toggle('active', b === btn));
   });
