@@ -908,7 +908,8 @@ function loop(now) {
         f2.update(getP2Input(), f1, spawnEffect);
         checkCombat();
 
-        if (f1.health <= 0) endRound(f2);
+        if (f1.health <= 0 && f2.health <= 0) endRound(null);
+        else if (f1.health <= 0) endRound(f2);
         else if (f2.health <= 0) endRound(f1);
       }
     }
