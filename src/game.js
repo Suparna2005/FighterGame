@@ -766,16 +766,19 @@ function endRound(winner) {
   if (winner === f1) {
     f1.roundsWon++;
     f1.state = 'victory';
-    addCoins(10);
-    showBanner('K.O.!', `${f1.char.name} takes the round! (+10 Coins)`, 1800);
+    const isPerfect = f1.health === f1.maxHealth;
+    const bonus = isPerfect ? 30 : 10;
+    addCoins(bonus);
+    showBanner(isPerfect ? 'PERFECT!' : 'K.O.!', `${f1.char.name} takes the round! (+${bonus} Coins)`, 1800);
     setTicker(`BREAKING: ${f1.char.name} flattens ${f2.char.name} in ${STAGES[selectedStageId].name}!`);
   } else if (winner === f2) {
     f2.roundsWon++;
     f2.state = 'victory';
-    showBanner('K.O.!', `${f2.char.name} takes the round!`, 1800);
+    const isPerfect = f2.health === f2.maxHealth;
+    showBanner(isPerfect ? 'PERFECT!' : 'K.O.!', `${f2.char.name} takes the round!`, 1800);
     setTicker(`BREAKING: ${f2.char.name} knocks out ${f1.char.name} to thunderous applause!`);
   } else {
-    showBanner('TIME UP!', 'Draw Round!', 1800);
+    showBanner('DRAW!', 'Double K.O. / Time Up!', 1800);
   }
   sfx.ko();
 
