@@ -1187,3 +1187,10 @@ select:focus-visible {
   color: #f87171;
   animation: dangerPulse 0.5s infinite alternate;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
