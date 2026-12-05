@@ -1194,3 +1194,8 @@ select:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+.t-btn:hover {
+  border-color: var(--accent-gold);
+  background: rgba(30, 41, 59, 0.88);
+}
