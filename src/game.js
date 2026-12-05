@@ -235,6 +235,11 @@ window.addEventListener('keyup', (e) => {
   keysDown.delete(e.code);
 });
 
+window.addEventListener('blur', () => {
+  keysDown.clear();
+  touchDown.clear();
+});
+
 // Wire touch buttons
 document.querySelectorAll('.t-btn').forEach((btn) => {
   const key = btn.dataset.key;
