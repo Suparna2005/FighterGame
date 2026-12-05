@@ -135,6 +135,9 @@ function updateBoostButtonState() {
 function syncCoinsUI() {
   localStorage.setItem('cartoonClashCoins', String(coins));
   setBtnContent(coinPill, 'coin', String(coins));
+  if (coinPill) {
+    coinPill.title = `Coins: ${coins} | Wins: ${totalWins}/${totalMatches} | Best Combo: ${bestCombo}x`;
+  }
   updateBoostButtonState();
 }
 
