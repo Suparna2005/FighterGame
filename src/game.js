@@ -5,7 +5,10 @@ import { STAGES, renderStageAtmosphere } from './stages.js';
 import { Fighter } from './fighter.js';
 import { sfx, TRACK_TITLES } from './audio.js';
 import { ICONS, setBtnContent } from './icons.js';
+import { Arena3D } from './engine3d.js';
 
+const arenaContainer = document.getElementById('arena-container');
+const arena3d = new Arena3D(arenaContainer);
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
 
@@ -468,6 +471,7 @@ function applyThemeMode() {
   if (themeMode === 'dark') document.body.classList.add('mode-dark');
   else if (themeMode === 'night') document.body.classList.add('mode-night');
   localStorage.setItem('cartoonClashTheme', themeMode);
+  arena3d.setAtmosphere(themeMode);
   const iconKey = themeMode === 'day' ? 'sun' : themeMode === 'dark' ? 'moon' : 'night';
   const label = themeMode === 'day' ? 'Day' : themeMode === 'dark' ? 'Dark' : 'Night';
   setBtnContent(btnTheme, iconKey, label);
@@ -678,6 +682,8 @@ function startMatch(keepLadder = false) {
     difficulty: gameMode === 'arcade' ? ladderDiff : cpuDifficulty
   });
 
+  arena3d.resetFighters();
+  arena3d.setStage(stage.id, `assets/stages/${stage.id}.jpg`);
   roundNum = 1;
   p1NameEl.textContent = c1.name.toUpperCase();
   p2NameEl.textContent = (gameMode !== '2p' ? `${c2.name} (CPU)` : c2.name).toUpperCase();
@@ -738,6 +744,8 @@ function spawnEffect(word, x, y, color, shake) {
     life: 30,
     maxLife: 30
   });
+  const stage = STAGES[selectedStageId] || STAGES.dholakpur_palace;
+  arena3d.spawnSpark3D(x, y, stage.groundY, color);
   if (shake) {
     hitstopFrames = 4;
     shakeAmount = 10;
@@ -903,14 +911,8 @@ function loop(now) {
   const t = now / 1000;
   const stage = STAGES[selectedStageId] || STAGES.dholakpur_palace;
 
-  ctx.save();
-  if (shakeAmount > 0.2) {
-    ctx.translate((Math.random() - 0.5) * shakeAmount, (Math.random() - 0.5) * shakeAmount);
-    shakeAmount *= 0.82;
-  }
-
-  stage.render(ctx, canvas.width, canvas.height, t);
-  renderStageAtmosphere(ctx, canvas.width, canvas.height, t, themeMode);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  arena3d.setStage(stage.id, `assets/stages/${stage.id}.jpg`);
 
   if (phase !== 'select' && phase !== 'landing' && f1 && f2) {
     if (phase === 'fighting') {
@@ -970,33 +972,11 @@ function loop(now) {
       }
     }
 
-    f1.draw(ctx, t);
-    f2.draw(ctx, t);
-
-    // Draw Arena Power-Up Pickups
-    pickups.forEach((p) => {
-      const bob = Math.sin(t * 6) * 5;
-      ctx.save();
-      ctx.translate(p.x, p.y + bob);
-      ctx.shadowColor = p.color;
-      ctx.shadowBlur = 16;
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(0, 0, 15, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#fff';
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-      ctx.font = 'bold 11px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#fff';
-      ctx.strokeStyle = '#111';
-      ctx.lineWidth = 3;
-      ctx.strokeText(p.label, 0, -22);
-      ctx.fillText(p.label, 0, -22);
-      ctx.restore();
-    });
+    arena3d.syncFighter(f1, t);
+    arena3d.syncFighter(f2, t);
+    arena3d.syncPickups(pickups, stage.groundY, t);
+    arena3d.render(f1, f2, shakeAmount, t);
+    if (shakeAmount > 0.2) shakeAmount *= 0.82;
 
     for (let i = effects.length - 1; i >= 0; i--) {
       const ef = effects[i];
@@ -1017,9 +997,11 @@ function loop(now) {
     }
 
     updateHUD();
+  } else {
+    arena3d.hideFighters();
+    arena3d.render(null, null, 0, t);
   }
 
-  ctx.restore();
   keysJustPressed.clear();
   touchJustPressed.clear();
   requestAnimationFrame(loop);
