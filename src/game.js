@@ -87,6 +87,7 @@ let lastSecTick = 0;
 let lastTickerSwap = 0;
 let hitstopFrames = 0;
 let shakeAmount = 0;
+let firstHitClaimed = false;
 let bannerTimeout = null;
 let touchEnabled = false;
 const THEME_MODES = ['day', 'dark', 'night'];
@@ -666,6 +667,7 @@ function startRound() {
   nextPickupAt = performance.now() + 9000;
   effects.length = 0;
   pickups.length = 0;
+  firstHitClaimed = false;
   phase = 'intro';
   sfx.roundStart();
 
@@ -709,6 +711,11 @@ function checkCombat() {
       const landed = f2.takeHit(atk1, f1.facing, spawnEffect);
       if (landed) {
         f1.registerLandedHit();
+        if (!firstHitClaimed) {
+          firstHitClaimed = true;
+          f1.superMeter = Math.min(100, f1.superMeter + 5);
+          spawnEffect('FIRST HIT!', f1.x, f1.y - 160, '#38bdf8', false);
+        }
         if (f1.comboCount >= 3) {
           addCoins(5);
           setTicker(`UNBELIEVABLE! ${f1.char.name} lands a ${f1.comboCount}-HIT COMBO (+5 Coins)!`);
@@ -727,6 +734,11 @@ function checkCombat() {
       const landed = f1.takeHit(atk2, f2.facing, spawnEffect);
       if (landed) {
         f2.registerLandedHit();
+        if (!firstHitClaimed) {
+          firstHitClaimed = true;
+          f2.superMeter = Math.min(100, f2.superMeter + 5);
+          spawnEffect('FIRST HIT!', f2.x, f2.y - 160, '#f43f5e', false);
+        }
         if (f2.comboCount >= 3) {
           setTicker(`CROWD GOES WILD! ${f2.char.name} chains ${f2.comboCount} hits!`);
         } else if (atk2.word === 'SUPER!!') {
