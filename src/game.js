@@ -318,11 +318,13 @@ function initSelectUI() {
   });
 
   p1Card.addEventListener('click', () => {
+    sfx.uiClick();
     activePickSlot = 1;
     refreshSelectUI();
   });
 
   p2Card.addEventListener('click', () => {
+    sfx.uiClick();
     activePickSlot = 2;
     refreshSelectUI();
   });
