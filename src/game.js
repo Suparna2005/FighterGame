@@ -187,6 +187,10 @@ window.addEventListener('keydown', (e) => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
     e.preventDefault();
   }
+  if (code === 'Escape' && !controlsModal.classList.contains('hidden')) {
+    controlsModal.classList.add('hidden');
+    return;
+  }
   if ((code === 'Escape' || code === 'KeyP') && (phase === 'fighting' || phase === 'paused')) {
     togglePause();
     return;
