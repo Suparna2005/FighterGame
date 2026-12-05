@@ -1199,3 +1199,8 @@ select:focus-visible {
   border-color: var(--accent-gold);
   background: rgba(30, 41, 59, 0.88);
 }
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
