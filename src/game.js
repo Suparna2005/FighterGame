@@ -164,7 +164,11 @@ const AMBIENT_HEADLINES = [
   'Cockroaches Joey, Dee Dee & Marky cheering wildly from the sidelines!',
   'Jerry spotted stealing cheese while everyone is busy fighting!',
   'Shinchan refuses to eat capsicum even after taking a Heavy Kick!',
-  'Crowd chanting: "ASLI SHAKTI DIKHAO!" as Shakti meters climb!'
+  'Crowd chanting: "ASLI SHAKTI DIKHAO!" as Shakti meters climb!',
+  'Grandpa Max parked the Rustbucket RV right outside Bellwood Arena!',
+  'Ninja Hattori spotted throwing shurikens at 100 MPH on the rooftops!',
+  'Perman flying overhead—Copy-Robot cheering from the stands!',
+  'Kris plays a cool flute solo mid-round while dodging heavy kicks!'
 ];
 
 function setTicker(msg) {
