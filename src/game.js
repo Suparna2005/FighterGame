@@ -200,6 +200,14 @@ window.addEventListener('keydown', (e) => {
     setBtnContent(btnSound, on ? 'sfxOn' : 'sfxOff', on ? 'SFX ON' : 'SFX OFF');
     return;
   }
+  if (code === 'Enter') {
+    if (phase === 'landing') { btnEnterGame.click(); return; }
+    if (phase === 'select') { startMatch(false); return; }
+  }
+  if (code === 'KeyR' && phase === 'select') {
+    btnRandom.click();
+    return;
+  }
   if (!keysDown.has(code)) {
     keysJustPressed.add(code);
   }
