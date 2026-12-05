@@ -108,6 +108,7 @@ let coins = Number(localStorage.getItem('cartoonClashCoins'));
 if (!Number.isFinite(coins) || coins < 0) coins = 100;
 let totalWins = Number(localStorage.getItem('cartoonClashWins')) || 0;
 let totalMatches = Number(localStorage.getItem('cartoonClashMatches')) || 0;
+let bestCombo = Number(localStorage.getItem('cartoonClashBestCombo')) || 0;
 
 function canUseComebackBoost() {
   if (!f1 || !f2 || phase !== 'fighting') return false;
