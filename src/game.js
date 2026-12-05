@@ -553,9 +553,9 @@ window.addEventListener('keydown', unlockLandingAudio, { once: true });
 
 btnCloseControls.addEventListener('click', () => controlsModal.classList.add('hidden'));
 
-btnMenu.addEventListener('click', returnToSelect);
-btnHome.addEventListener('click', returnToLanding);
-btnCharSelect.addEventListener('click', returnToSelect);
+btnMenu.addEventListener('click', () => { sfx.uiClick(); returnToSelect(); });
+btnHome.addEventListener('click', () => { sfx.uiClick(); returnToLanding(); });
+btnCharSelect.addEventListener('click', () => { sfx.uiClick(); returnToSelect(); });
 
 btnHudBoost.addEventListener('click', () => {
   if (phase === 'fighting' && f1) activatePowerBoost(f1);
