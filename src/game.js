@@ -187,6 +187,16 @@ window.addEventListener('keydown', (e) => {
     activatePowerBoost(f1);
     return;
   }
+  if (code === 'KeyM') {
+    sfx.ensureCtx();
+    syncMusicButtons(sfx.toggleMusic());
+    return;
+  }
+  if (code === 'KeyN') {
+    const on = sfx.toggle();
+    setBtnContent(btnSound, on ? 'sfxOn' : 'sfxOff', on ? 'SFX ON' : 'SFX OFF');
+    return;
+  }
   if (!keysDown.has(code)) {
     keysJustPressed.add(code);
   }
