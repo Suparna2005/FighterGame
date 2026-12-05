@@ -314,6 +314,7 @@ function initSelectUI() {
   });
   stageSelect.value = selectedStageId;
   stageSelect.addEventListener('change', () => {
+    sfx.uiClick();
     selectedStageId = stageSelect.value;
   });
 
