@@ -1164,3 +1164,14 @@ select:focus-visible {
 #landing-screen .landing-actions {
   animation: fadeSlideUp 0.45s ease-out;
 }
+
+/* Low-HP Danger Pulse */
+.health-fill.low-hp {
+  background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+  animation: dangerPulse 0.6s infinite alternate;
+}
+
+@keyframes dangerPulse {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.35); }
+}

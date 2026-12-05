@@ -800,6 +800,8 @@ function updateHUD() {
   const p2Pct = Math.max(0, (f2.health / f2.maxHealth) * 100);
   p1HealthEl.style.width = `${p1Pct}%`;
   p2HealthEl.style.width = `${p2Pct}%`;
+  p1HealthEl.classList.toggle('low-hp', p1Pct > 0 && p1Pct <= 25);
+  p2HealthEl.classList.toggle('low-hp', p2Pct > 0 && p2Pct <= 25);
   p1LagEl.style.width = `${p1Pct}%`;
   p2LagEl.style.width = `${p2Pct}%`;
 
