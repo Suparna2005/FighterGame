@@ -787,9 +787,12 @@ function endRound(winner) {
   setTimeout(() => {
     if (f1.roundsWon >= 2 || f2.roundsWon >= 2) {
       const champ = f1.roundsWon >= 2 ? f1 : f2;
-      const loser = champ === f1 ? f2 : f1;
       phase = 'matchOver';
       sfx.victory();
+      totalMatches++;
+      if (champ === f1) totalWins++;
+      localStorage.setItem('cartoonClashMatches', String(totalMatches));
+      localStorage.setItem('cartoonClashWins', String(totalWins));
       if (gameMode === 'arcade' && champ === f1 && ladderStageIdx < 2) {
         addCoins(30);
         victoryTitle.textContent = `${champ.char.name.toUpperCase()} ADVANCES!`;
@@ -803,7 +806,7 @@ function endRound(winner) {
         victoryTitle.textContent = `${champ.char.name.toUpperCase()} WINS!`;
         btnNextLadder.classList.add('hidden');
       }
-      victoryQuote.textContent = champ.char.quote;
+      victoryQuote.textContent = `${champ.char.quote}  •  Career Wins: ${totalWins}/${totalMatches}`;
       victoryOverlay.classList.remove('hidden');
     } else {
       roundNum++;
