@@ -827,7 +827,10 @@ function updateHUD() {
 
   p1SuperEl.style.width = `${f1.superMeter}%`;
   p2SuperEl.style.width = `${f2.superMeter}%`;
+  p1SuperEl.parentElement.classList.toggle('super-ready', f1.superMeter >= 50);
+  p2SuperEl.parentElement.classList.toggle('super-ready', f2.superMeter >= 50);
   timerBox.textContent = String(roundTimer).padStart(2, '0');
+  timerBox.classList.toggle('urgent', roundTimer <= 15 && phase === 'fighting');
 
   if (f1.comboCount >= 2) {
     p1ComboEl.textContent = `${f1.comboCount} HIT COMBO!`;
