@@ -240,6 +240,12 @@ window.addEventListener('blur', () => {
   touchDown.clear();
 });
 
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && phase === 'fighting') {
+    togglePause();
+  }
+});
+
 // Wire touch buttons
 document.querySelectorAll('.t-btn').forEach((btn) => {
   const key = btn.dataset.key;
