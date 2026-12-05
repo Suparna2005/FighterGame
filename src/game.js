@@ -724,6 +724,10 @@ function checkCombat() {
       const landed = f2.takeHit(atk1, f1.facing, spawnEffect);
       if (landed) {
         f1.registerLandedHit();
+        if (f1.comboCount > bestCombo) {
+          bestCombo = f1.comboCount;
+          localStorage.setItem('cartoonClashBestCombo', String(bestCombo));
+        }
         if (!firstHitClaimed) {
           firstHitClaimed = true;
           f1.superMeter = Math.min(100, f1.superMeter + 5);
@@ -817,7 +821,7 @@ function endRound(winner) {
         victoryTitle.textContent = `${champ.char.name.toUpperCase()} WINS!`;
         btnNextLadder.classList.add('hidden');
       }
-      victoryQuote.textContent = `${champ.char.quote}  •  Career Wins: ${totalWins}/${totalMatches}`;
+      victoryQuote.textContent = `${champ.char.quote}  •  Wins: ${totalWins}/${totalMatches}  •  Best Combo: ${bestCombo}x`;
       victoryOverlay.classList.remove('hidden');
     } else {
       roundNum++;
