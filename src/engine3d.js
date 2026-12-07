@@ -295,13 +295,13 @@ export class Arena3D {
 
     const wx = (fighter.x - 550) / 56;
     const wy = (fighter.groundY - fighter.y) / 56;
-    const wz = fighter.id === 'p1' ? 0.06 : -0.06;
+    const wz = fighter.id === 'p1' ? 0.22 : -0.22;
     rig.root.position.set(wx, wy, wz);
 
     const faceSign = fighter.facing;
     rig.mesh.scale.set(rig.drawW, rig.drawH, 1);
     rig.bodyGroup.scale.set(faceSign, 1, 1);
-    rig.bodyGroup.rotation.set(0, faceSign * 0.22, 0);
+    rig.bodyGroup.rotation.set(0, 0, 0);
     rig.bodyGroup.position.set(0, 0, 0);
     rig.mat.color.setHex(0xffffff);
 
@@ -355,24 +355,22 @@ export class Arena3D {
       };
     } else if (st === 'light') {
       const curve = Math.sin(Math.min(1, p / 14) * Math.PI);
-      rig.bodyGroup.position.z = 0.25 * curve;
-      rig.bodyGroup.rotation.y = faceSign * (0.22 + 0.32 * curve);
+      rig.bodyGroup.position.z = 0.14 * curve;
       deform = {
         leanX: 0.24 * curve,
         stretchX: 1 + 0.08 * curve,
-        twistZ: 0.42 * curve,
-        archZ: 0.12 * curve
+        twistZ: 0.22 * curve,
+        archZ: 0.1 * curve
       };
     } else if (st === 'heavy') {
       const curve = Math.sin(Math.min(1, p / 22) * Math.PI);
-      rig.bodyGroup.position.z = 0.38 * curve;
-      rig.bodyGroup.rotation.y = faceSign * (0.22 + 0.45 * curve);
+      rig.bodyGroup.position.z = 0.18 * curve;
       deform = {
         leanX: 0.34 * curve,
         stretchX: 1 + 0.12 * curve,
         squashY: 1 - 0.05 * curve,
-        twistZ: 0.55 * curve,
-        archZ: 0.18 * curve
+        twistZ: 0.25 * curve,
+        archZ: 0.12 * curve
       };
     } else if (st === 'sweep') {
       const curve = Math.sin(Math.min(1, p / 22) * Math.PI);

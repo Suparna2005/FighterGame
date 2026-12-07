@@ -66,9 +66,9 @@ export class Fighter {
 
     if (this.state === 'light' && this.stateTimer >= 3 && this.stateTimer <= 10) {
       return {
-        x: this.facing === 1 ? this.x + 15 : this.x - 85,
+        x: this.facing === 1 ? this.x + 15 : this.x - 125,
         y: this.y - 95,
-        w: 70,
+        w: 110,
         h: 48,
         damage: Math.round(7 * this.char.stats.power * boost),
         knockback: 5,
@@ -78,9 +78,9 @@ export class Fighter {
     }
     if (this.state === 'heavy' && this.stateTimer >= 6 && this.stateTimer <= 16) {
       return {
-        x: this.facing === 1 ? this.x + 15 : this.x - 100,
+        x: this.facing === 1 ? this.x + 15 : this.x - 140,
         y: this.y - 95,
-        w: 85,
+        w: 125,
         h: 58,
         damage: Math.round(14 * this.char.stats.power * boost),
         knockback: 12,
@@ -90,9 +90,9 @@ export class Fighter {
     }
     if (this.state === 'sweep' && this.stateTimer >= 5 && this.stateTimer <= 14) {
       return {
-        x: this.facing === 1 ? this.x + 10 : this.x - 105,
+        x: this.facing === 1 ? this.x + 10 : this.x - 140,
         y: this.y - 45,
-        w: 95,
+        w: 130,
         h: 40,
         damage: Math.round(11 * this.char.stats.power * boost),
         knockback: 14,
@@ -102,9 +102,9 @@ export class Fighter {
     }
     if (this.state === 'grab' && this.stateTimer >= 4 && this.stateTimer <= 12) {
       return {
-        x: this.facing === 1 ? this.x + 5 : this.x - 90,
+        x: this.facing === 1 ? this.x + 5 : this.x - 125,
         y: this.y - 100,
-        w: 85,
+        w: 120,
         h: 75,
         damage: Math.round(13 * this.char.stats.power * boost),
         knockback: 16,
@@ -114,9 +114,9 @@ export class Fighter {
     }
     if (this.state === 'special' && this.stateTimer >= 8 && this.stateTimer <= 24) {
       return {
-        x: this.facing === 1 ? this.x + 10 : this.x - 140,
+        x: this.facing === 1 ? this.x + 10 : this.x - 170,
         y: this.y - 120,
-        w: 130,
+        w: 160,
         h: 100,
         damage: Math.round(28 * this.char.stats.power * boost),
         knockback: 19,
@@ -316,10 +316,10 @@ export class Fighter {
       return out;
     }
 
-    if (dist > 95) {
+    if (dist > 142) {
       if (dirToOpp === 1) out.right = true;
       else out.left = true;
-      if (dist > 260 && Math.random() < 0.02 * reaction) out.dash = true;
+      if (dist > 280 && Math.random() < 0.02 * reaction) out.dash = true;
       if (Math.random() < 0.015 * reaction) out.up = true;
     } else if (this.aiCooldown === 0) {
       const roll = Math.random();

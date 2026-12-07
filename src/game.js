@@ -806,7 +806,7 @@ function checkCombat() {
     }
   }
 
-  const minSep = 108;
+  const minSep = 148;
   const dist = Math.abs(f1.x - f2.x);
   const yDiff = Math.abs(f1.y - f2.y);
   if (dist < minSep && yDiff < 75) {
