@@ -1,4 +1,4 @@
-// 3D Arena & Real Cartoon Character 3D Renderer (Three.js 3D Stage, Lighting, Camera + Articulated Real Cartoon Sprites)
+// 3D Arena & Seamless Deformable 3D Real Cartoon Character Renderer (Three.js)
 import * as THREE from './vendor/three.module.js';
 
 export class Arena3D {
@@ -164,33 +164,14 @@ export class Arena3D {
     }
   }
 
-  getCharTextures(charDef) {
+  getCharTexture(charDef) {
     if (this.charTextures[charDef.id]) return this.charTextures[charDef.id];
     if (!charDef.sprite || !charDef.sprite.ready || !charDef.sprite.canvas) return null;
 
     const src = charDef.sprite.canvas;
-    const w = src.width;
-    const h = src.height;
-    const splitY = Math.round(h * 0.56);
-
-    // Lower body texture (legs & feet)
-    const lowerC = document.createElement('canvas');
-    lowerC.width = w;
-    lowerC.height = h - splitY;
-    lowerC.getContext('2d').drawImage(src, 0, splitY, w, h - splitY, 0, 0, w, h - splitY);
-    const lowerTex = new THREE.CanvasTexture(lowerC);
-    lowerTex.colorSpace = THREE.SRGBColorSpace;
-
-    // Upper body texture (torso, arms & head)
-    const upperH = splitY + Math.round(h * 0.05);
-    const upperC = document.createElement('canvas');
-    upperC.width = w;
-    upperC.height = upperH;
-    upperC.getContext('2d').drawImage(src, 0, 0, w, upperH, 0, 0, w, upperH);
-    const upperTex = new THREE.CanvasTexture(upperC);
-    upperTex.colorSpace = THREE.SRGBColorSpace;
-
-    const entry = { lowerTex, upperTex, aspect: w / h };
+    const tex = new THREE.CanvasTexture(src);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const entry = { tex, aspect: src.width / src.height };
     this.charTextures[charDef.id] = entry;
     return entry;
   }
@@ -201,37 +182,26 @@ export class Arena3D {
     root.add(bodyGroup);
 
     const drawH = (charDef.targetHeight || 165) / 52;
-    const lowerH = drawH * 0.44;
-    const upperH = drawH * 0.61;
 
-    const lowerMat = new THREE.MeshBasicMaterial({
+    // Single seamless subdivided 3D plane (zero waist splitting!)
+    const geo = new THREE.PlaneGeometry(1, 1, 12, 24);
+    // Shift origin from center to feet (y = 0..1)
+    geo.translate(0, 0.5, 0);
+    const basePos = new Float32Array(geo.attributes.position.array);
+
+    const mat = new THREE.MeshBasicMaterial({
       transparent: true,
       alphaTest: 0.2,
       side: THREE.DoubleSide
     });
-    const upperMat = new THREE.MeshBasicMaterial({
-      transparent: true,
-      alphaTest: 0.2,
-      side: THREE.DoubleSide
-    });
 
-    const lowerMesh = new THREE.Mesh(new THREE.PlaneGeometry(drawH, lowerH), lowerMat);
-    lowerMesh.position.y = lowerH * 0.5;
-    lowerMesh.castShadow = true;
-
-    const upperPivot = new THREE.Group();
-    upperPivot.position.y = lowerH;
-    const upperMesh = new THREE.Mesh(new THREE.PlaneGeometry(drawH, upperH), upperMat);
-    upperMesh.position.y = upperH * 0.46;
-    upperMesh.castShadow = true;
-    upperPivot.add(upperMesh);
-
-    bodyGroup.add(lowerMesh);
-    bodyGroup.add(upperPivot);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true;
+    bodyGroup.add(mesh);
 
     // 3D Ground Shadow Disc
     const shadowDisc = new THREE.Mesh(
-      new THREE.CircleGeometry(0.85, 20),
+      new THREE.CircleGeometry(0.88, 20),
       new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.36 })
     );
     shadowDisc.rotation.x = -Math.PI / 2;
@@ -261,17 +231,50 @@ export class Arena3D {
     return {
       root,
       bodyGroup,
-      lowerMesh,
-      upperPivot,
-      upperMesh,
-      lowerMat,
-      upperMat,
+      mesh,
+      geo,
+      basePos,
+      mat,
       shield,
       boostRing,
       shadowDisc,
       drawH,
+      drawW: drawH * 0.85,
       texApplied: false
     };
+  }
+
+  deformCharacterMesh(rig, params) {
+    const pos = rig.geo.attributes.position;
+    const base = rig.basePos;
+    const {
+      leanX = 0,
+      twistZ = 0,
+      archZ = 0,
+      squashY = 1,
+      stretchX = 1,
+      waveX = 0,
+      waveFreq = 1
+    } = params;
+
+    for (let i = 0; i < pos.count; i++) {
+      const bx = base[i * 3];     // -0.5 .. +0.5
+      const by = base[i * 3 + 1]; // 0 (feet) .. 1 (head)
+      const bz = base[i * 3 + 2];
+
+      // Smooth S-curve weight anchored at feet (0) -> full motion at upper body (1)
+      const w = by * by * (3 - 2 * by);
+      const mid = Math.sin(by * Math.PI); // peaks at waist/chest
+
+      const dx = bx * stretchX + leanX * w + waveX * Math.sin(by * Math.PI * waveFreq);
+      const dy = by * squashY;
+      // 3D volume & depth twist so limbs/shoulders rotate toward/away from camera
+      const dz = bz + twistZ * bx * w + archZ * mid;
+
+      pos.setXYZ(i, dx, dy, dz);
+    }
+    pos.needsUpdate = true;
+    rig.geo.computeVertexNormals();
   }
 
   syncFighter(fighter, t) {
@@ -280,17 +283,12 @@ export class Arena3D {
     }
     const rig = this.rigs.get(fighter.id);
 
-    // Apply real cartoon sprite textures once chroma-keyed canvas is ready
     if (!rig.texApplied) {
-      const texData = this.getCharTextures(fighter.char);
+      const texData = this.getCharTexture(fighter.char);
       if (texData) {
-        rig.lowerMat.map = texData.lowerTex;
-        rig.upperMat.map = texData.upperTex;
-        rig.lowerMat.needsUpdate = true;
-        rig.upperMat.needsUpdate = true;
-        const w = rig.drawH * texData.aspect;
-        rig.lowerMesh.scale.x = w / rig.drawH;
-        rig.upperMesh.scale.x = w / rig.drawH;
+        rig.mat.map = texData.tex;
+        rig.mat.needsUpdate = true;
+        rig.drawW = rig.drawH * texData.aspect;
         rig.texApplied = true;
       }
     }
@@ -299,77 +297,136 @@ export class Arena3D {
     const wy = (fighter.groundY - fighter.y) / 56;
     rig.root.position.set(wx, wy, 0);
 
-    // Face left/right with subtle 3D depth angle
     const faceSign = fighter.facing;
+    rig.mesh.scale.set(rig.drawW, rig.drawH, 1);
     rig.bodyGroup.scale.set(faceSign, 1, 1);
-    rig.bodyGroup.rotation.set(0, faceSign * 0.14, 0);
+    rig.bodyGroup.rotation.set(0, faceSign * 0.22, 0);
     rig.bodyGroup.position.set(0, 0, 0);
-    rig.lowerMesh.rotation.set(0, 0, 0);
-    rig.upperPivot.rotation.set(0, 0, 0);
-    rig.upperPivot.position.set(0, rig.drawH * 0.44, 0);
+    rig.mat.color.setHex(0xffffff);
 
     const st = fighter.state;
     const p = fighter.stateTimer;
 
+    let deform = {};
+
     if (st === 'idle') {
-      const breath = Math.sin(t * 4.5);
-      rig.upperPivot.position.y += breath * 0.03;
-      rig.bodyGroup.scale.y = 1 + breath * 0.025;
+      const b = Math.sin(t * 4.5);
+      deform = {
+        leanX: b * 0.02,
+        squashY: 1 + b * 0.025,
+        stretchX: 1 - b * 0.015,
+        twistZ: Math.sin(t * 2.2) * 0.12
+      };
     } else if (st === 'walk') {
       const stride = Math.sin(t * 15);
       const bounce = Math.abs(Math.cos(t * 15));
-      rig.bodyGroup.position.y = bounce * 0.12;
-      rig.lowerMesh.rotation.z = stride * 0.1;
-      rig.upperPivot.rotation.z = -0.08 + stride * 0.05;
-      rig.upperPivot.rotation.y = faceSign * 0.18;
+      rig.bodyGroup.position.y = bounce * 0.1;
+      rig.bodyGroup.rotation.y = faceSign * (0.24 + stride * 0.08);
+      deform = {
+        leanX: 0.08,
+        waveX: stride * 0.05,
+        waveFreq: 1.5,
+        twistZ: stride * 0.18,
+        archZ: 0.06
+      };
     } else if (st === 'jump') {
-      rig.bodyGroup.scale.y = 1.08;
-      rig.upperPivot.rotation.z = fighter.vy < 0 ? 0.08 : -0.08;
+      const stretch = Math.max(-0.08, Math.min(0.12, -fighter.vy * 0.008));
+      deform = {
+        squashY: 1 + stretch,
+        stretchX: 1 - stretch * 0.5,
+        leanX: fighter.vy < 0 ? 0.06 : -0.06,
+        archZ: 0.1
+      };
     } else if (st === 'block' || st === 'crouch') {
-      rig.bodyGroup.scale.y = 0.84;
-      rig.upperPivot.rotation.z = -0.1;
+      deform = {
+        squashY: 0.84,
+        stretchX: 1.07,
+        leanX: -0.06,
+        twistZ: -0.25,
+        archZ: -0.08
+      };
+    } else if (st === 'dash') {
+      const c = Math.sin(Math.min(1, p / 12) * Math.PI);
+      deform = {
+        leanX: 0.22 * c,
+        stretchX: 1 + 0.1 * c,
+        twistZ: 0.3 * c
+      };
     } else if (st === 'light') {
       const curve = Math.sin(Math.min(1, p / 14) * Math.PI);
-      rig.upperPivot.position.x = 0.35 * curve;
-      rig.upperPivot.rotation.z = -0.22 * curve;
-      rig.upperPivot.rotation.y = faceSign * 0.35 * curve;
       rig.bodyGroup.position.z = 0.25 * curve;
+      rig.bodyGroup.rotation.y = faceSign * (0.22 + 0.32 * curve);
+      deform = {
+        leanX: 0.24 * curve,
+        stretchX: 1 + 0.08 * curve,
+        twistZ: 0.42 * curve,
+        archZ: 0.12 * curve
+      };
     } else if (st === 'heavy') {
       const curve = Math.sin(Math.min(1, p / 22) * Math.PI);
-      rig.upperPivot.position.x = 0.48 * curve;
-      rig.upperPivot.rotation.z = -0.3 * curve;
-      rig.upperPivot.rotation.y = faceSign * 0.45 * curve;
-      rig.bodyGroup.position.z = 0.35 * curve;
+      rig.bodyGroup.position.z = 0.38 * curve;
+      rig.bodyGroup.rotation.y = faceSign * (0.22 + 0.45 * curve);
+      deform = {
+        leanX: 0.34 * curve,
+        stretchX: 1 + 0.12 * curve,
+        squashY: 1 - 0.05 * curve,
+        twistZ: 0.55 * curve,
+        archZ: 0.18 * curve
+      };
     } else if (st === 'sweep') {
       const curve = Math.sin(Math.min(1, p / 22) * Math.PI);
-      rig.bodyGroup.scale.y = 0.78;
-      rig.lowerMesh.rotation.z = -0.38 * curve;
-      rig.upperPivot.rotation.z = 0.25 * curve;
-      rig.bodyGroup.rotation.y = faceSign * curve * Math.PI * 1.2;
+      rig.bodyGroup.rotation.y = faceSign * (0.22 + curve * Math.PI * 1.5);
+      deform = {
+        squashY: 0.76,
+        stretchX: 1.16,
+        leanX: 0.18 * curve,
+        archZ: 0.15 * curve
+      };
     } else if (st === 'grab') {
       const curve = Math.sin(Math.min(1, p / 22) * Math.PI);
-      rig.upperPivot.position.x = 0.42 * curve;
-      rig.upperPivot.rotation.z = -0.2 * curve;
-      rig.bodyGroup.position.z = 0.3 * curve;
+      rig.bodyGroup.position.z = 0.32 * curve;
+      deform = {
+        leanX: 0.28 * curve,
+        twistZ: 0.35 * curve,
+        archZ: 0.14 * curve
+      };
     } else if (st === 'special') {
       const curve = Math.sin(Math.min(1, p / 30) * Math.PI);
-      rig.bodyGroup.position.y = 0.25 * curve;
-      rig.upperPivot.position.x = 0.6 * curve;
-      rig.upperPivot.rotation.z = -0.28 * curve;
-      rig.bodyGroup.scale.set(faceSign * (1 + 0.14 * curve), 1 + 0.08 * curve, 1);
-      rig.bodyGroup.position.z = 0.45 * curve;
+      rig.bodyGroup.position.y = 0.28 * curve;
+      rig.bodyGroup.position.z = 0.5 * curve;
+      rig.bodyGroup.rotation.y = faceSign * (0.22 + curve * Math.PI * 0.4);
+      deform = {
+        leanX: 0.36 * curve,
+        stretchX: 1 + 0.15 * curve,
+        squashY: 1 + 0.08 * curve,
+        twistZ: 0.6 * curve,
+        archZ: 0.24 * curve
+      };
     } else if (st === 'hit') {
       const recoil = 1 - Math.min(1, p / 18);
-      rig.upperPivot.position.x = -0.28 * recoil;
-      rig.upperPivot.rotation.z = 0.32 * recoil;
-      rig.bodyGroup.position.z = -0.2 * recoil;
+      if (p < 5) rig.mat.color.setHex(0xffb4b4);
+      rig.bodyGroup.position.z = -0.22 * recoil;
+      deform = {
+        leanX: -0.26 * recoil,
+        twistZ: -0.4 * recoil,
+        archZ: -0.18 * recoil
+      };
     } else if (st === 'ko') {
       const fall = Math.min(1, p / 20);
       rig.bodyGroup.rotation.z = (Math.PI / 2) * fall;
-      rig.bodyGroup.position.y = 0.35 * fall;
+      rig.bodyGroup.position.y = 0.28 * fall;
+      deform = { squashY: 1, stretchX: 1 };
     } else if (st === 'victory') {
-      rig.bodyGroup.position.y = Math.abs(Math.sin(t * 7)) * 0.35;
+      const jump = Math.abs(Math.sin(t * 7));
+      rig.bodyGroup.position.y = jump * 0.36;
+      rig.bodyGroup.rotation.y = faceSign * Math.sin(t * 3.5) * 0.35;
+      deform = {
+        squashY: 1 + jump * 0.06,
+        twistZ: Math.sin(t * 7) * 0.22
+      };
     }
+
+    this.deformCharacterMesh(rig, deform);
 
     rig.shadowDisc.position.y = -wy + 0.02;
     const sScale = Math.max(0.45, 1 - wy / 5);
