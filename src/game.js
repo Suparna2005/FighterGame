@@ -1,11 +1,11 @@
 
 // Main Game Engine, FightKaro-inspired Commentary, Combo System, Touch & Pause Controls
-import { CHARACTERS } from './characters.js';
-import { STAGES, renderStageAtmosphere } from './stages.js';
-import { Fighter } from './fighter.js';
-import { sfx, TRACK_TITLES } from './audio.js';
-import { ICONS, setBtnContent } from './icons.js';
-import { Arena3D } from './engine3d.js';
+import { CHARACTERS } from './characters.js?v=4';
+import { STAGES, renderStageAtmosphere } from './stages.js?v=4';
+import { Fighter } from './fighter.js?v=4';
+import { sfx, TRACK_TITLES } from './audio.js?v=4';
+import { ICONS, setBtnContent } from './icons.js?v=4';
+import { Arena3D } from './engine3d.js?v=4';
 
 const arenaContainer = document.getElementById('arena-container');
 const arena3d = new Arena3D(arenaContainer);

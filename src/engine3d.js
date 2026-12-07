@@ -263,7 +263,7 @@ export class Arena3D {
       headGroup.add(hair);
     }
 
-    // 3D Expressive Eyes
+    // 3D Expressive Eyes & Mouth
     [-0.13, 0.13].forEach((ex) => {
       const eye = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 10), toonMat(0xffffff));
       eye.position.set(ex, 0.36, headR * 0.88);
@@ -271,7 +271,17 @@ export class Arena3D {
       const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), toonMat(0x111111));
       pupil.position.set(ex, 0.36, headR * 0.98);
       headGroup.add(pupil);
+      const brow = new THREE.Mesh(
+        new THREE.BoxGeometry(look.thickBrows ? 0.15 : 0.11, look.thickBrows ? 0.055 : 0.03, 0.05),
+        toonMat(0x111111)
+      );
+      brow.position.set(ex, 0.47, headR * 0.94);
+      brow.rotation.z = ex < 0 ? -0.15 : 0.15;
+      headGroup.add(brow);
     });
+    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.035, 0.04), toonMat(0x7f1d1d));
+    mouth.position.set(0, 0.16, headR * 0.95);
+    headGroup.add(mouth);
 
     // Character Head Accessories
     if (look.tilak) {
@@ -308,13 +318,6 @@ export class Arena3D {
       const stache = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.07, 0.08), toonMat(0x111111));
       stache.position.set(0, 0.2, headR * 0.95);
       headGroup.add(stache);
-    }
-    if (look.thickBrows) {
-      [-0.13, 0.13].forEach((ex) => {
-        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.055, 0.06), toonMat(0x111111));
-        brow.position.set(ex, 0.48, headR * 0.95);
-        headGroup.add(brow);
-      });
     }
     if (look.feather) {
       const feather = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.34, 8), toonMat(0x22c55e));
@@ -663,13 +666,13 @@ export class Arena3D {
       targetZ = Math.max(9.8, Math.min(15.5, 8.2 + sep * 0.65));
     }
 
-    this.camera.position.x += (targetX - this.camera.position.x) * 0.12;
+    this.camera.position.x += (targetX - 0.9 - this.camera.position.x) * 0.12;
     this.camera.position.z += (targetZ - this.camera.position.z) * 0.1;
 
     const sx = shakeAmount > 0.2 ? (Math.random() - 0.5) * (shakeAmount * 0.04) : 0;
     const sy = shakeAmount > 0.2 ? (Math.random() - 0.5) * (shakeAmount * 0.04) : 0;
-    this.camera.position.y = 3.4 + sy;
-    this.camera.lookAt(this.camera.position.x + sx, 1.7 + sy, 0);
+    this.camera.position.y = 4.05 + sy;
+    this.camera.lookAt(targetX + sx, 1.65 + sy, 0);
 
     this.renderer.render(this.scene, this.camera);
   }
