@@ -102,9 +102,9 @@ export class Fighter {
     }
     if (this.state === 'grab' && this.stateTimer >= 4 && this.stateTimer <= 12) {
       return {
-        x: this.facing === 1 ? this.x + 5 : this.x - 75,
+        x: this.facing === 1 ? this.x + 5 : this.x - 90,
         y: this.y - 100,
-        w: 70,
+        w: 85,
         h: 75,
         damage: Math.round(13 * this.char.stats.power * boost),
         knockback: 16,

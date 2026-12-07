@@ -806,15 +806,17 @@ function checkCombat() {
     }
   }
 
+  const minSep = 108;
   const dist = Math.abs(f1.x - f2.x);
-  if (dist < 48) {
-    const push = (48 - dist) / 2;
+  const yDiff = Math.abs(f1.y - f2.y);
+  if (dist < minSep && yDiff < 75) {
+    const push = (minSep - dist) / 2;
     if (f1.x <= f2.x) {
-      f1.x -= push;
-      f2.x += push;
+      f1.x = Math.max(55, f1.x - push);
+      f2.x = Math.min(1045, f2.x + push);
     } else {
-      f1.x += push;
-      f2.x -= push;
+      f1.x = Math.min(1045, f1.x + push);
+      f2.x = Math.max(55, f2.x - push);
     }
   }
 }

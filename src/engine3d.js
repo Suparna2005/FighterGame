@@ -295,7 +295,8 @@ export class Arena3D {
 
     const wx = (fighter.x - 550) / 56;
     const wy = (fighter.groundY - fighter.y) / 56;
-    rig.root.position.set(wx, wy, 0);
+    const wz = fighter.id === 'p1' ? 0.06 : -0.06;
+    rig.root.position.set(wx, wy, wz);
 
     const faceSign = fighter.facing;
     rig.mesh.scale.set(rig.drawW, rig.drawH, 1);
